@@ -7,6 +7,7 @@ import { CardFace } from '../components/CardFace';
 import { Bear3D, bearCue } from '../components/Bear3D';
 import { Dots } from '../components/Dots';
 import { Finish } from '../components/Finish';
+import { t, type MsgKey } from '../i18n';
 
 /* ------------------------------------------------------------------ rounds */
 
@@ -33,17 +34,16 @@ const ODD: { group: string[]; extra: string }[] = [
 ];
 const PAIRS: [CatId, CatId][] = [['animals', 'food'], ['clothes', 'transport'], ['animals', 'transport'], ['food', 'clothes'], ['toys', 'animals']];
 const CAT_EMOJI: Record<string, string> = { animals: '🐾', food: '🍽️', clothes: '👕', transport: '🚦', toys: '🧸', home: '🏠' };
-const CAT_NAME: Record<string, string> = { animals: 'Animals', food: 'Food', clothes: 'Clothes', transport: 'Transport', toys: 'Toys', home: 'Home' };
 
 function bucket(): Target {
-  return { id: 'bucket', label: 'bucket', node: <span className="target__emoji">🪣</span> };
+  return { id: 'bucket', label: t('sort.bucket'), node: <span className="target__emoji">🪣</span> };
 }
 
 function makeRounds(mode: string): Round[] {
   if (mode === 'odd') {
     return sample(ODD, 6).map(({ group, extra }) => {
       const items = shuffle([...group, extra].map(card));
-      return { items, targets: [bucket()], accepts: Object.fromEntries(items.map((c) => [c.id, c.id === extra ? 'bucket' : null])), hint: 'Which one is different?' };
+      return { items, targets: [bucket()], accepts: Object.fromEntries(items.map((c) => [c.id, c.id === extra ? 'bucket' : null])), hint: t('sort.odd') };
     });
   }
   if (mode === 'baskets') {
@@ -51,9 +51,9 @@ function makeRounds(mode: string): Round[] {
       const items = shuffle([...sample(cardsIn(a), 3), ...sample(cardsIn(b), 3)]);
       return {
         items,
-        targets: [a, b].map((k) => ({ id: k, label: CAT_NAME[k], node: <><span className="target__emoji">{CAT_EMOJI[k]}</span><b>{CAT_NAME[k]}</b></> })),
+        targets: [a, b].map((k) => ({ id: k, label: t(`cat.${k}` as MsgKey), node: <><span className="target__emoji">{CAT_EMOJI[k]}</span><b>{t(`cat.${k}` as MsgKey)}</b></> })),
         accepts: Object.fromEntries(items.map((c) => [c.id, c.cat])),
-        hint: 'Where does it go?',
+        hint: t('sort.where'),
       };
     });
   }
@@ -64,9 +64,9 @@ function makeRounds(mode: string): Round[] {
     const items = shuffle([...sample(good, 3), ...sample(bad, 2)]);
     return {
       items,
-      targets: [{ id: 'who', label: feed ? 'bear' : 'doll', node: feed ? <Bear3D label="bear" /> : <span className="target__emoji target__emoji--big">🪆</span> }],
+      targets: [{ id: 'who', label: t(feed ? 'sort.bear' : 'sort.doll'), node: feed ? <Bear3D label={t('sort.bear')} /> : <span className="target__emoji target__emoji--big">🪆</span> }],
       accepts: Object.fromEntries(items.map((c) => [c.id, good.includes(c) ? 'who' : null])),
-      hint: feed ? 'Feed the bear!' : 'Dress the doll!',
+      hint: t(feed ? 'sort.feed' : 'sort.dress'),
     };
   });
 }

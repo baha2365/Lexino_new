@@ -1,14 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { GAMES } from '../lib/content';
 import { unlockAudio } from '../lib/audio';
+import { useT } from '../i18n';
 
 export function Hub() {
   const nav = useNavigate();
+  const t = useT();
   return (
     <div className="screen">
       <header className="bar">
-        <button className="chip chip--icon" type="button" aria-label="Back" onClick={() => nav('/')}>⬅</button>
-        <div className="bar__title">All games</div>
+        <button className="chip chip--icon" type="button" aria-label={t('common.back')} onClick={() => nav('/')}>⬅</button>
+        <div className="bar__title">{t('home.allGames')}</div>
         <span />
       </header>
       <main className="stage stage--scroll">

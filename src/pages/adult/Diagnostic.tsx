@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { ALL_ITEM_IDS, DOMAINS, domainScore, LEVEL_LABEL } from '../../lib/domains';
 import { loadAssessments, saveAssessment } from '../../lib/repo';
 import type { Assessment, Level3 } from '../../lib/types';
+import { fmtDate, useT } from '../../i18n';
+import { tx } from '../../i18n/tx';
 import { useAdult } from './ctx';
 
 export function Diagnostic() {
   const { child } = useAdult();
+  const t = useT();
   const [history, setHistory] = useState<Assessment[]>([]);
   const [scores, setScores] = useState<Record<string, Level3>>({});
   const [notes, setNotes] = useState('');
@@ -19,10 +22,10 @@ export function Diagnostic() {
         setHistory(h);
         if (h.length) setScores(h[h.length - 1].scores); // start from the last card
       })
-      .catch((e) => setErr(e instanceof Error ? e.message : 'Could not load'));
-  }, [child]);
+      .catch((e) => setErr(e instanceof Error ? e.message : t('common.couldNotLoad')));
+  }, [child]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!child) return <p>Pick or add a child first (Account &amp; settings).</p>;
+  if (!child) return <p>{t('diag.needChild')}</p>;
 
   const rated = ALL_ITEM_IDS.filter((id) => scores[id] !== undefined).length;
 
@@ -36,20 +39,19 @@ export function Diagnostic() {
       setErr(null);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Could not save');
+      setErr(e instanceof Error ? e.message : t('common.couldNotSave'));
     }
   }
 
   return (
     <>
       <section className="panel-a">
-        <h2>Initial diagnostic card – {child.name}</h2>
+        <h2>{t('diag.title', { name: child.name })}</h2>
         <p className="muted">
-          Observe the child and mark each skill: <b>Not yet</b>, <b>Sometimes</b> (or with help), <b>Yes</b> (consistently).
-          This is an observation checklist, not a medical diagnosis. Repeat every 4–6 weeks to see the dynamics.
-          {history.length > 0 && ` Last saved: ${new Date(history[history.length - 1].ts).toLocaleDateString()} (answers pre-filled).`}
+          {tx(t('diag.intro'), { no: <b>{LEVEL_LABEL[0]}</b>, some: <b>{LEVEL_LABEL[1]}</b>, yes: <b>{LEVEL_LABEL[2]}</b> })}
+          {history.length > 0 && ` ${t('diag.lastSaved', { date: fmtDate(history[history.length - 1].ts) })}`}
         </p>
-        <p><b>{rated}</b> of {ALL_ITEM_IDS.length} marked</p>
+        <p>{tx(t('diag.marked', { total: ALL_ITEM_IDS.length }), { n: <b>{rated}</b> })}</p>
       </section>
 
       {DOMAINS.map((d, di) => {
@@ -74,18 +76,18 @@ export function Diagnostic() {
       })}
 
       <section className="panel-a">
-        <h3>Notes</h3>
-        <textarea rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Observations, context, what to try next…" />
+        <h3>{t('diag.notes')}</h3>
+        <textarea rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('diag.notesPh')} />
         {err && <div className="note warn">{err}</div>}
-        <button className="btn btn--primary" type="button" onClick={() => void save()} disabled={rated === 0}>Save assessment</button>
-        {saved && <span className="saved"> ✓ Saved</span>}
+        <button className="btn btn--primary" type="button" onClick={() => void save()} disabled={rated === 0}>{t('diag.save')}</button>
+        {saved && <span className="saved"> {t('diag.saved')}</span>}
       </section>
 
       {history.length > 0 && (
         <section className="panel-a">
-          <h3>History</h3>
+          <h3>{t('diag.history')}</h3>
           <table className="table">
-            <thead><tr><th>Area</th>{history.map((h) => <th key={h.id}>{new Date(h.ts).toLocaleDateString()}</th>)}</tr></thead>
+            <thead><tr><th>{t('diag.area')}</th>{history.map((h) => <th key={h.id}>{fmtDate(h.ts)}</th>)}</tr></thead>
             <tbody>
               {DOMAINS.map((d) => (
                 <tr key={d.id}>
@@ -98,7 +100,7 @@ export function Diagnostic() {
               ))}
             </tbody>
           </table>
-          <p className="muted">Scale 0 (not yet) – 2 (consistently).</p>
+          <p className="muted">{t('diag.scale')}</p>
         </section>
       )}
     </>

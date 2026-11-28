@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef } from 'react';
+import { useT } from '../i18n';
 import { applyPose, collectEls, ease, mixPose, poseOnScript, REST, scriptFor, type MouthEls, type Pose } from '../lib/mouth';
 import { audioDuration, playKey } from '../lib/audio';
 
@@ -25,6 +26,7 @@ export const Mascot = forwardRef<MascotHandle, { closeUp?: boolean; className?: 
   ref,
 ) {
   const p = useId().replace(/:/g, '');
+  const t = useT();
   const svg = useRef<SVGSVGElement>(null);
   const els = useRef<MouthEls>({});
   const token = useRef(0);
@@ -114,7 +116,7 @@ export const Mascot = forwardRef<MascotHandle, { closeUp?: boolean; className?: 
   const url = (name: string) => `url(#${p}${name})`;
 
   return (
-    <svg ref={svg} className={className} viewBox="50 76 500 533" role="img" aria-label="Lexi, a friendly teacher whose mouth shows how to say the sound">
+    <svg ref={svg} className={className} viewBox="50 76 500 533" role="img" aria-label={t('mascot.label')}>
       <defs>
         <linearGradient id={id('gSkin')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FBD9B9" /><stop offset="1" stopColor="#F4C6A0" /></linearGradient>
         <linearGradient id={id('gHair')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#C4553A" /><stop offset="1" stopColor="#A23A2A" /></linearGradient>

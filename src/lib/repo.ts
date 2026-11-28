@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { getAuth, isCloud } from './auth';
 import type { Assessment, Child, GameId, LexEvent, Plan, Result, SkillId } from './types';
+import { t } from '../i18n';
 
 /**
  * Data layer. Two modes, same API:
@@ -60,7 +61,7 @@ export async function listChildren(): Promise<Child[]> {
   }
   let list = read<Child[]>(K.children, []);
   if (!list.length) {
-    list = [{ id: uid(), name: 'Little one' }];
+    list = [{ id: uid(), name: t('repo.defaultChild') }];
     write(K.children, list);
   }
   return list;
@@ -92,7 +93,7 @@ export async function renameChild(id: string, name: string): Promise<void> {
 }
 
 export async function linkChildByCode(code: string): Promise<Child> {
-  if (!supabase) throw new Error('Cloud is not configured.');
+  if (!supabase) throw new Error(t('err.noCloud'));
   const { data, error } = await supabase.rpc('link_child', { code: code.trim().toLowerCase() });
   if (error) throw error;
   const row = (Array.isArray(data) ? data[0] : data) as { id: string; name: string };

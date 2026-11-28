@@ -1,5 +1,6 @@
 import { INNER_LIPS, type FaceFrame, type Pt } from '../lib/mirror/camera';
 import type { ExerciseRun, MouthFeatures } from '../lib/mirror/exercises';
+import { t } from '../i18n';
 
 /**
  * The "AR masks" of the Smart mirror: playful pictures around the child's mouth that react to the
@@ -241,11 +242,11 @@ export class ArPainter {
       ctx.rotate(calm() ? 0 : now / 1500);
       emoji(ctx, '☀️', 0, 0, g.u * 0.6);
       ctx.restore();
-      label(ctx, 'Hot!', x + w + g.u * 0.1, y + g.u * 0.45, g.u * 0.28);
+      label(ctx, t('ar.hot'), x + w + g.u * 0.1, y + g.u * 0.45, g.u * 0.28);
     } else if (open < 0.3) {
       ctx.globalAlpha = 1 - open / 0.3;
       emoji(ctx, '❄️', x - g.u * 0.1, y - g.u * 0.05, g.u * 0.5);
-      label(ctx, 'Cold!', x - g.u * 0.1, y + g.u * 0.4, g.u * 0.28);
+      label(ctx, t('ar.cold'), x - g.u * 0.1, y + g.u * 0.4, g.u * 0.28);
       ctx.globalAlpha = 1;
     }
   }
@@ -402,5 +403,5 @@ function debugPanel(ctx: CanvasRenderingContext2D, frame: FaceFrame, f: MouthFea
   ctx.fillStyle = 'rgba(0,0,0,.6)';
   ctx.fillRect(4, H - lines.length * lh - 10, 290, lines.length * lh + 6);
   ctx.fillStyle = '#9ff7d6';
-  lines.forEach((t, i) => ctx.fillText(t, 8, H - lines.length * lh - 7 + i * lh));
+  lines.forEach((line, i) => ctx.fillText(line, 8, H - lines.length * lh - 7 + i * lh));
 }

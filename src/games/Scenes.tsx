@@ -7,6 +7,8 @@ import { CardFace } from '../components/CardFace';
 import { AdultBar, type Rating } from '../components/AdultBar';
 import { Dots } from '../components/Dots';
 import { Finish } from '../components/Finish';
+import { useT } from '../i18n';
+import { tx } from '../i18n/tx';
 
 export function Scenes({ mode }: { mode: string }) {
   const [seed, setSeed] = useState(0);
@@ -45,6 +47,7 @@ function Shop({ pool, round, next }: P) {
   const shelf = useMemo(() => pool.slice(0, 6), [pool]);
   const target = shelf[round % shelf.length];
   const [bought, setBought] = useState(false);
+  const t = useT();
   const [wrong, setWrong] = useState(0);
   const basket = useRef<HTMLDivElement>(null);
 
@@ -66,7 +69,7 @@ function Shop({ pool, round, next }: P) {
   return (
     <>
       <button className="prompt" type="button" onClick={() => void playKey(`words/${target.id}`)}>
-        <span className="spk" aria-hidden="true">🛒</span><span>Mom wants <b>{target.word}</b>. Can you find it?</span>
+        <span className="spk" aria-hidden="true">🛒</span><span>{tx(t('shop.prompt'), { word: <b>{target.word}</b> })}</span>
       </button>
       <div className="shelf">
         {shelf.map((c) => (
@@ -75,8 +78,8 @@ function Shop({ pool, round, next }: P) {
           </button>
         ))}
       </div>
-      <div className="basket" ref={basket} aria-label="Basket">🧺{bought && <span className="basket__in"><CardFace card={target} /></span>}</div>
-      {bought && <AdultBar onRate={rate} prompt={`Grown-up: ask “${target.word}, please!” – did they say it?`} />}
+      <div className="basket" ref={basket} aria-label={t('shop.basket')}>🧺{bought && <span className="basket__in"><CardFace card={target} /></span>}</div>
+      {bought && <AdultBar onRate={rate} prompt={t('shop.rate', { word: target.word })} />}
     </>
   );
 }
@@ -86,6 +89,7 @@ function Shop({ pool, round, next }: P) {
 function Bag({ pool, round, next }: P) {
   const item = pool[round];
   const [out, setOut] = useState(false);
+  const t = useT();
 
   async function pull() {
     if (out) return;
@@ -101,12 +105,12 @@ function Bag({ pool, round, next }: P) {
 
   return (
     <>
-      <div className="prompt prompt--static"><span>{out ? <>What is it? 🤔</> : <>What is in the bag?</>}</span></div>
-      <button type="button" className={`bag ${out ? 'open' : ''}`} onClick={() => void pull()} aria-label="Mystery bag">
+      <div className="prompt prompt--static"><span>{t(out ? 'bag.what' : 'bag.inside')}</span></div>
+      <button type="button" className={`bag ${out ? 'open' : ''}`} onClick={() => void pull()} aria-label={t('bag.label')}>
         <span className="bag__bag">👜</span>
         {out && <span className="bag__item"><CardFace card={item} /></span>}
       </button>
-      {out && <AdultBar onRate={(r) => void rate(r)} prompt="Grown-up: ask “What is it?” – give the word if needed." />}
+      {out && <AdultBar onRate={(r) => void rate(r)} prompt={t('bag.rate')} />}
     </>
   );
 }
@@ -120,6 +124,7 @@ function Missing({ pool, round, next }: P) {
   const [phase, setPhase] = useState<'look' | 'cover' | 'guess' | 'won'>('look');
   const [wrong, setWrong] = useState(0);
   const row = useRef<HTMLDivElement>(null);
+  const t = useT();
 
   useEffect(() => {
     let alive = true;
@@ -149,7 +154,7 @@ function Missing({ pool, round, next }: P) {
   return (
     <>
       <div className="prompt prompt--static">
-        <span>{phase === 'look' ? 'Look carefully! 👀' : phase === 'cover' ? 'Shh… close your eyes 🙈' : 'What is missing?'}</span>
+        <span>{t(phase === 'look' ? 'missing.look' : phase === 'cover' ? 'missing.cover' : 'missing.what')}</span>
       </div>
       <div className={`tray ${phase}`} ref={row}>
         {shown.map((c) => (

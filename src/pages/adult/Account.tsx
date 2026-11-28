@@ -5,37 +5,40 @@ import { createChild, linkChildByCode, renameChild } from '../../lib/repo';
 import { setSettings, useSettings } from '../../lib/settings';
 import { releaseMic } from '../../lib/voice';
 import type { Role } from '../../lib/types';
+import { useT } from '../../i18n';
+import { tx } from '../../i18n/tx';
 import { useAdult } from './ctx';
 
 export function Account() {
   const auth = useAuth();
+  const t = useT();
   const { kids, reload, child } = useAdult();
   const settings = useSettings();
   return (
     <>
       <section className="panel-a">
-        <h2>Settings</h2>
+        <h2>{t('acc.settings')}</h2>
         <label className="switch"><input type="checkbox" checked={settings.coplay} onChange={(e) => setSettings({ coplay: e.target.checked })} />
-          <span><b>Grown-up rating bar</b><small>After sound and word games, you tap “Said it / Tried / Not yet”. This is what feeds the progress tracks.</small></span></label>
+          <span><b>{t('acc.coplay')}</b><small>{t('acc.coplayText')}</small></span></label>
         <label className="switch"><input type="checkbox" checked={settings.slow} onChange={(e) => setSettings({ slow: e.target.checked })} />
-          <span><b>Slow audio 🐢</b><small>Plays recordings at 75% speed.</small></span></label>
+          <span><b>{t('acc.slow')}</b><small>{t('acc.slowText')}</small></span></label>
         <label className="switch"><input type="checkbox" checked={settings.listen} onChange={(e) => { setSettings({ listen: e.target.checked }); if (!e.target.checked) releaseMic(); }} />
-          <span><b>Listen for my child’s voice 🎤</b><small>Uses the microphone to notice <i>whether</i> your child makes a sound. Nothing is recorded or sent anywhere, and clarity is never judged.</small></span></label>
+          <span><b>{t('acc.listen')}</b><small>{t('acc.listenText')}</small></span></label>
       </section>
 
       {!cloudConfigured && (
         <section className="panel-a">
-          <h2>Local mode</h2>
-          <p>Everything is saved on this device only. To share progress with a logoped and sync across devices, the app needs its Supabase keys (see README → “Turn on accounts”).</p>
+          <h2>{t('acc.localTitle')}</h2>
+          <p>{t('acc.localText')}</p>
         </section>
       )}
 
       {cloudConfigured && !auth.session && <SignIn />}
       {auth.session && (
         <section className="panel-a">
-          <h2>Account</h2>
-          <p>{auth.name} · <b>{auth.role === 'logoped' ? 'Specialist (logoped)' : 'Parent'}</b></p>
-          <button className="btn" type="button" onClick={() => void signOut()}>Sign out</button>
+          <h2>{t('acc.account')}</h2>
+          <p>{auth.name} · <b>{t(auth.role === 'logoped' ? 'acc.roleLogoped' : 'acc.roleParent')}</b></p>
+          <button className="btn" type="button" onClick={() => void signOut()}>{t('acc.signOut')}</button>
         </section>
       )}
 
@@ -43,8 +46,8 @@ export function Account() {
       {auth.role === 'logoped' && <Link2 reload={reload} kids={kids} />}
       {child && auth.role !== 'logoped' && child.inviteCode && auth.session && (
         <section className="panel-a">
-          <h2>Share with your logoped</h2>
-          <p>Ask your specialist to create a specialist account and enter this code for <b>{child.name}</b>:</p>
+          <h2>{t('acc.shareTitle')}</h2>
+          <p>{tx(t('acc.shareText'), { name: <b>{child.name}</b> })}</p>
           <p className="code">{child.inviteCode}</p>
         </section>
       )}
@@ -53,6 +56,7 @@ export function Account() {
 }
 
 function SignIn() {
+  const t = useT();
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [role, setRole] = useState<Role>('parent');
   const [name, setName] = useState('');
@@ -66,33 +70,34 @@ function SignIn() {
     setBusy(true);
     const err = mode === 'in' ? await signIn(email, pw) : await signUp(email, pw, role, name || email);
     setBusy(false);
-    setMsg(err ?? (mode === 'up' ? 'Account created. If email confirmation is on, check your inbox, then sign in.' : null));
+    setMsg(err ?? (mode === 'up' ? t('auth.created') : null));
   }
 
   return (
     <section className="panel-a">
-      <h2>{mode === 'in' ? 'Sign in' : 'Create account'}</h2>
+      <h2>{t(mode === 'in' ? 'auth.signIn' : 'auth.createAccount')}</h2>
       <form onSubmit={submit} className="form">
         {mode === 'up' && (
           <>
-            <div className="seg" role="radiogroup" aria-label="I am">
-              <button type="button" role="radio" aria-checked={role === 'parent'} className={`seg__b ${role === 'parent' ? 'on' : ''}`} onClick={() => setRole('parent')}>I’m a parent</button>
-              <button type="button" role="radio" aria-checked={role === 'logoped'} className={`seg__b ${role === 'logoped' ? 'on' : ''}`} onClick={() => setRole('logoped')}>I’m a logoped</button>
+            <div className="seg" role="radiogroup" aria-label={t('auth.iAm')}>
+              <button type="button" role="radio" aria-checked={role === 'parent'} className={`seg__b ${role === 'parent' ? 'on' : ''}`} onClick={() => setRole('parent')}>{t('auth.parent')}</button>
+              <button type="button" role="radio" aria-checked={role === 'logoped'} className={`seg__b ${role === 'logoped' ? 'on' : ''}`} onClick={() => setRole('logoped')}>{t('auth.logoped')}</button>
             </div>
-            <label className="field">Your name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <label className="field">{t('auth.yourName')}<input value={name} onChange={(e) => setName(e.target.value)} /></label>
           </>
         )}
-        <label className="field">Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-        <label className="field">Password<input type="password" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>
+        <label className="field">{t('auth.email')}<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+        <label className="field">{t('auth.password')}<input type="password" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>
         {msg && <div className="note warn">{msg}</div>}
-        <button className="btn btn--primary" type="submit" disabled={busy}>{mode === 'in' ? 'Sign in' : 'Create account'}</button>
-        <button className="linkbtn" type="button" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>{mode === 'in' ? 'New here? Create an account' : 'Have an account? Sign in'}</button>
+        <button className="btn btn--primary" type="submit" disabled={busy}>{t(mode === 'in' ? 'auth.signIn' : 'auth.createAccount')}</button>
+        <button className="linkbtn" type="button" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>{t(mode === 'in' ? 'auth.toSignUp' : 'auth.toSignIn')}</button>
       </form>
     </section>
   );
 }
 
 function Kids({ kids, reload, cloud }: { kids: { id: string; name: string; birthYear?: number }[]; reload: () => Promise<void>; cloud: boolean }) {
+  const t = useT();
   const [name, setName] = useState('');
   const [year, setYear] = useState('');
   const [err, setErr] = useState<string | null>(null);
@@ -104,24 +109,24 @@ function Kids({ kids, reload, cloud }: { kids: { id: string; name: string; birth
       await createChild(name.trim(), year ? Number(year) : undefined);
       setName(''); setYear(''); setErr(null);
       await reload();
-    } catch (x) { setErr(x instanceof Error ? x.message : 'Could not add'); }
+    } catch (x) { setErr(x instanceof Error ? x.message : t('kids.addFailed')); }
   }
 
   return (
     <section className="panel-a">
-      <h2>Children {cloud ? '' : <small className="muted">(on this device)</small>}</h2>
+      <h2>{t('kids.title')} {cloud ? '' : <small className="muted">{t('kids.onDevice')}</small>}</h2>
       <ul className="kids">
         {kids.map((k) => (
           <li key={k.id}>
-            <input defaultValue={k.name} aria-label="Child name" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== k.name) void renameChild(k.id, v).then(reload); }} />
-            {k.birthYear && <span className="muted">born {k.birthYear}</span>}
+            <input defaultValue={k.name} aria-label={t('kids.childName')} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== k.name) void renameChild(k.id, v).then(reload); }} />
+            {k.birthYear && <span className="muted">{t('kids.born', { year: k.birthYear })}</span>}
           </li>
         ))}
       </ul>
       <form className="form form--row" onSubmit={add}>
-        <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Child’s first name" /></label>
-        <label className="field">Birth year<input inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="2022" /></label>
-        <button className="btn btn--primary" type="submit">Add child</button>
+        <label className="field">{t('kids.name')}<input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('kids.namePh')} /></label>
+        <label className="field">{t('kids.birthYear')}<input inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="2022" /></label>
+        <button className="btn btn--primary" type="submit">{t('kids.add')}</button>
       </form>
       {err && <div className="note warn">{err}</div>}
     </section>
@@ -129,24 +134,25 @@ function Kids({ kids, reload, cloud }: { kids: { id: string; name: string; birth
 }
 
 function Link2({ reload, kids }: { reload: () => Promise<void>; kids: { id: string; name: string }[] }) {
+  const t = useT();
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   async function link(e: React.FormEvent) {
     e.preventDefault();
     try {
       const c = await linkChildByCode(code);
-      setMsg(`✓ Linked ${c.name}`);
+      setMsg(t('link.linked', { name: c.name }));
       setCode('');
       await reload();
-    } catch (x) { setMsg(x instanceof Error ? x.message : 'Could not link'); }
+    } catch (x) { setMsg(x instanceof Error ? x.message : t('link.failed')); }
   }
   return (
     <section className="panel-a">
-      <h2>Your children</h2>
+      <h2>{t('link.title')}</h2>
       <ul className="kids">{kids.map((k) => <li key={k.id}>{k.name}</li>)}</ul>
       <form className="form form--row" onSubmit={link}>
-        <label className="field">Parent’s invite code<input value={code} onChange={(e) => setCode(e.target.value)} placeholder="8 characters" /></label>
-        <button className="btn btn--primary" type="submit" disabled={!code.trim()}>Link child</button>
+        <label className="field">{t('link.code')}<input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('link.codePh')} /></label>
+        <button className="btn btn--primary" type="submit" disabled={!code.trim()}>{t('link.submit')}</button>
       </form>
       {msg && <div className="note info">{msg}</div>}
     </section>

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import type { Role } from './types';
+import { t } from '../i18n';
 
 export interface AuthState {
   loading: boolean;
@@ -50,7 +51,7 @@ export function useAuth(): AuthState {
 }
 
 export async function signUp(email: string, password: string, role: Role, displayName: string): Promise<string | null> {
-  if (!supabase) return 'Cloud is not configured.';
+  if (!supabase) return t('err.noCloud');
   const { error } = await supabase.auth.signUp({
     email,
     password,
@@ -63,7 +64,7 @@ export async function signUp(email: string, password: string, role: Role, displa
 }
 
 export async function signIn(email: string, password: string): Promise<string | null> {
-  if (!supabase) return 'Cloud is not configured.';
+  if (!supabase) return t('err.noCloud');
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   return error ? error.message : null;
 }

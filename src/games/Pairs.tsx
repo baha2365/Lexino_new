@@ -5,12 +5,14 @@ import { logEvent } from '../lib/repo';
 import { sample, shuffle, wait, confettiAtElement } from '../lib/util';
 import { CardFace } from '../components/CardFace';
 import { Finish } from '../components/Finish';
+import { useT } from '../i18n';
 
 interface Tile { key: string; card: Card }
 
 export function Pairs({ mode }: { mode: string }) {
   const pairs = Math.min(6, Math.max(3, parseInt(mode, 10) || 3));
   const [seed, setSeed] = useState(0);
+  const tr = useT(); // `t` is a tile below
   const deck = useMemo<Tile[]>(() => {
     const chosen = sample(CARDS.filter((c) => ['animals', 'food', 'transport', 'toys'].includes(c.cat)), pairs);
     return shuffle(chosen.flatMap((c) => [{ key: `${c.id}-a`, card: c }, { key: `${c.id}-b`, card: c }]));
@@ -58,7 +60,7 @@ export function Pairs({ mode }: { mode: string }) {
   const finished = matched.length === pairs;
   return (
     <div className="pairs">
-      <div className="prompt prompt--static"><span>Find two that are the same!</span></div>
+      <div className="prompt prompt--static"><span>{tr('pairs.prompt')}</span></div>
       <div className="grid grid--pairs" style={{ ['--cols' as string]: cols }}>
         {deck.map((t) => {
           const faceUp = open.includes(t.key) || matched.includes(t.card.id);
@@ -69,7 +71,7 @@ export function Pairs({ mode }: { mode: string }) {
               type="button"
               className={`flip ${faceUp ? 'up' : ''} ${matched.includes(t.card.id) ? 'matched' : ''}`}
               onClick={() => void flip(t)}
-              aria-label={faceUp ? t.card.word : 'Hidden card'}
+              aria-label={faceUp ? t.card.word : tr('pairs.hidden')}
             >
               <span className="flip__in">
                 <span className="flip__face flip__back">⭐</span>
@@ -79,7 +81,7 @@ export function Pairs({ mode }: { mode: string }) {
           );
         })}
       </div>
-      {finished && <Finish onAgain={() => { setOpen([]); setMatched([]); setMisses({}); setSeed((s) => s + 1); }} title="You found all pairs!" />}
+      {finished && <Finish onAgain={() => { setOpen([]); setMatched([]); setMisses({}); setSeed((s) => s + 1); }} title={tr('pairs.done')} />}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { GameId, LexEvent, PlanDay, Result, SkillId } from './types';
 import { GAMES, SKILLS } from './content';
 import { GUIDES } from './guides';
+import { t, type MsgKey } from '../i18n';
 
 /** How much an attempt counts towards a skill. `null` = engagement only, not scored. */
 export function scoreOf(r: Result): number | null {
@@ -78,7 +79,7 @@ export function summarize(events: LexEvent[], now: Date = new Date()): Summary {
   // last 7 days (today last)
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(nowMs - (6 - i) * DAY);
-    return { key: dayKey(d), label: WD[d.getDay()], minutes: 0, count: 0 };
+    return { key: dayKey(d), label: t(`day.${WD[d.getDay()]}` as MsgKey), minutes: 0, count: 0 };
   });
   const byDay = new Map<string, number[]>();
   for (const e of events) {
@@ -139,7 +140,7 @@ export interface Insight {
 export function insights(s: Summary, name: string): Insight[] {
   const out: Insight[] = [];
   if (s.activities === 0) {
-    out.push({ type: 'info', text: `No games played in the last 7 days. Even 5 minutes a day helps ${name} – start with "Sound toys".` });
+    out.push({ type: 'info', text: t('ins.none', { name, game: GAMES.find((g) => g.id === 'sound-toys')!.title }) });
     return out;
   }
   const pct = (v: number | null) => Math.round((v ?? 0) * 100);
@@ -148,15 +149,15 @@ export function insights(s: Summary, name: string): Insight[] {
   const weakest = [...scored].sort((a, b) => a.avg! - b.avg!)[0];
   const label = (id: SkillId) => SKILLS.find((k) => k.id === id)!.label.toLowerCase();
 
-  if (best && best.avg! >= 0.7) out.push({ type: 'good', text: `Strongest area: ${label(best.skill)} (${pct(best.avg)}% of recent tries went well).` });
-  if (weakest && weakest !== best && weakest.avg! < 0.6) out.push({ type: 'warn', text: `${name} needs the most support with ${label(weakest.skill)} (${pct(weakest.avg)}%). Play those games together, and keep it playful.` });
-  for (const t of scored) {
-    if (t.prevAvg !== null && t.avg! - t.prevAvg >= 0.15) out.push({ type: 'good', text: `Progress in ${label(t.skill)}: up ${pct(t.avg! - t.prevAvg)} points compared with the two weeks before.` });
+  if (best && best.avg! >= 0.7) out.push({ type: 'good', text: t('ins.best', { skill: label(best.skill), pct: pct(best.avg) }) });
+  if (weakest && weakest !== best && weakest.avg! < 0.6) out.push({ type: 'warn', text: t('ins.weak', { name, skill: label(weakest.skill), pct: pct(weakest.avg) }) });
+  for (const tr of scored) {
+    if (tr.prevAvg !== null && tr.avg! - tr.prevAvg >= 0.15) out.push({ type: 'good', text: t('ins.progress', { skill: label(tr.skill), pct: pct(tr.avg! - tr.prevAvg) }) });
   }
-  if (s.requests > 0) out.push({ type: 'good', text: `${name} asked for things ${s.requests} time${s.requests === 1 ? '' : 's'} with picture cards this week. Every request counts as communication.` });
-  if (s.vocalized > 0) out.push({ type: 'info', text: `The microphone noticed ${name}'s voice ${s.vocalized} time${s.vocalized === 1 ? '' : 's'} this week (it only detects sound, not clarity).` });
-  if (s.streak >= 3) out.push({ type: 'good', text: `${s.streak} days in a row – a great routine.` });
-  else if (s.daysPracticed < 3) out.push({ type: 'info', text: `${s.daysPracticed} day${s.daysPracticed === 1 ? '' : 's'} of play this week. Short sessions on more days work better than one long one.` });
+  if (s.requests > 0) out.push({ type: 'good', text: t('ins.requests', { name, n: s.requests }) });
+  if (s.vocalized > 0) out.push({ type: 'info', text: t('ins.vocal', { name, n: s.vocalized }) });
+  if (s.streak >= 3) out.push({ type: 'good', text: t('ins.streak', { n: s.streak }) });
+  else if (s.daysPracticed < 3) out.push({ type: 'info', text: t('ins.days', { n: s.daysPracticed }) });
   return out;
 }
 
@@ -173,8 +174,8 @@ export function suggestPlan(s: Summary, name: string): { goal: string; days: Pla
   const order = skillPriority(s).slice(0, 3);
   const label = (id: SkillId) => SKILLS.find((k) => k.id === id)!.label;
   const days: PlanDay[] = WEEK.map((day, i) => {
-    if (day === 'Wed') return { day, focus: 'Rest day', games: [], minutes: 0, task: 'No games today. Look at a picture book together and name what you see.' };
-    if (day === 'Sun') return { day, focus: 'Free choice', games: ['pairs', 'sound-toys'], minutes: 8, task: `Let ${name} choose the games. Celebrate the week together!` };
+    if (day === 'Wed') return { day, focus: t('plan.restDay'), games: [], minutes: 0, task: t('plan.restTask') };
+    if (day === 'Sun') return { day, focus: t('plan.freeDay'), games: ['pairs', 'sound-toys'], minutes: 8, task: t('plan.freeTask', { name }) };
     const skill = order[i % order.length];
     const games = GAMES.filter((g) => g.skill === skill).map((g) => g.id);
     const g = games[i % games.length];
@@ -186,7 +187,7 @@ export function suggestPlan(s: Summary, name: string): { goal: string; days: Pla
       task: GUIDES[g].homeTasks[i % GUIDES[g].homeTasks.length],
     };
   });
-  return { goal: `This week: ${order.map((id) => label(id).toLowerCase()).join(', ')}.`, days };
+  return { goal: t('plan.goalText', { list: order.map((id) => label(id).toLowerCase()).join(', ') }), days };
 }
 
 export const weekdayName = (d: Date = new Date()): string => WEEK[(d.getDay() + 6) % 7];

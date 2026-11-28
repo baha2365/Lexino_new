@@ -20,6 +20,7 @@ import { AdultBar, type Rating } from '../components/AdultBar';
 import { Finish } from '../components/Finish';
 import { Dots } from '../components/Dots';
 import { ArPainter } from './mirrorAR';
+import { useT, type MsgKey } from '../i18n';
 
 /**
  * Smart mirror («Умное зеркало») – articulation gymnastics, Module 2 of the method.
@@ -31,13 +32,13 @@ import { ArPainter } from './mirrorAR';
 type Phase = 'consent' | 'loading' | 'play' | 'rate' | 'finish';
 type Input = 'camera' | 'manual';
 
-const CAMERA_NOTE: Record<CameraProblem, string> = {
-  insecure: 'The camera only works on a secure (https) address.',
-  unsupported: 'This browser cannot open the camera.',
-  denied: 'Camera access is blocked. Allow it in the browser settings to use the mirror.',
-  missing: 'No front camera found on this device.',
-  busy: 'The camera is busy in another app.',
-  engine: 'The mirror could not start on this device. The first start needs the internet.',
+const CAMERA_NOTE: Record<CameraProblem, MsgKey> = {
+  insecure: 'cam.insecure',
+  unsupported: 'cam.unsupported',
+  denied: 'cam.denied',
+  missing: 'cam.missing',
+  busy: 'cam.busy',
+  engine: 'cam.engine',
 };
 
 /** The grown-up turned the mirror on once during this visit: later exercises open the camera straight away. */
@@ -63,6 +64,7 @@ function introFrames(s: Step): MascotFrame[] {
 
 export function Mirror({ mode }: { mode: string }) {
   const exercise = exerciseFor(mode);
+  const t = useT();
   const [firstRun] = useState(() => new ExerciseRun(exercise));
   const run = useRef(firstRun);
 
@@ -348,11 +350,11 @@ export function Mirror({ mode }: { mode: string }) {
   const lexiBig = manual || phase === 'rate' || phase === 'finish';
   let status: string;
   if (phase !== 'play') status = '';
-  else if (!turn) status = cheer ? '' : 'Watch Lexi 👀';
-  else if (manual) status = step.kind === 'hold' ? 'Copy Lexi, then start the timer ⏱' : 'Copy Lexi – tap for each one 👆';
+  else if (!turn) status = cheer ? '' : t('echo.watch');
+  else if (manual) status = t(step.kind === 'hold' ? 'mirror.manualHold' : 'mirror.manualReps');
   else if (hint === 'move') status = step.kind === 'reps' ? step.nudge : '';
   else if (hint) status = HINT_TEXT[hint];
-  else status = step.kind === 'hold' ? 'Copy Lexi and hold it! 💪' : 'Your turn! 🪞';
+  else status = t(step.kind === 'hold' ? 'mirror.hold' : 'mirror.turn');
 
   return (
     <div className="mirror">
@@ -362,23 +364,22 @@ export function Mirror({ mode }: { mode: string }) {
         <div className={`mirror__lexi ${lexiBig ? 'mirror__lexi--big' : ''}`} hidden={phase === 'consent'}>
           <Mascot ref={mascot} closeUp />
         </div>
-        {cheer && <div className="mirror__cheer" aria-hidden="true">⭐ Great!</div>}
+        {cheer && <div className="mirror__cheer" aria-hidden="true">{t('mirror.great')}</div>}
         {phase === 'loading' && (
           <div className="mirror__card" role="status">
             <div className="mirror__icon mirror__icon--spin" aria-hidden="true">🪞</div>
-            <b>Getting the mirror ready…</b>
+            <b>{t('mirror.loading')}</b>
           </div>
         )}
         {phase === 'consent' && (
           <div className="mirror__card">
             <div className="mirror__icon" aria-hidden="true">🪞</div>
-            <h2>Magic mirror</h2>
+            <h2>{t('mirror.title')}</h2>
             <p>
-              <b>Grown-up:</b> the mirror uses the front camera to see lip and tongue moves. The picture stays on this
-              device – nothing is recorded or sent.
+              <b>{t('mirror.grownUp')}</b> {t('mirror.consent')}
             </p>
-            <button className="pill go" type="button" onClick={() => void startCamera()}>Turn on the mirror</button>
-            <button className="linkbtn" type="button" onClick={playWithout}>Play without the camera</button>
+            <button className="pill go" type="button" onClick={() => void startCamera()}>{t('mirror.turnOn')}</button>
+            <button className="linkbtn" type="button" onClick={playWithout}>{t('mirror.without')}</button>
           </div>
         )}
       </div>
@@ -390,16 +391,16 @@ export function Mirror({ mode }: { mode: string }) {
           <span>{step.say}</span>
         </button>
         {step.kind === 'hold' ? (
-          <div className="meter" role="img" aria-label={`Hold for ${step.ms / 1000} seconds`}><i ref={meter} /></div>
+          <div className="meter" role="img" aria-label={t('mirror.holdFor', { n: step.ms / 1000 })}><i ref={meter} /></div>
         ) : (
           <Dots total={step.count} done={reps} />
         )}
         <div className="mirror__status" aria-live="polite">{status}</div>
         {manual && phase === 'play' && (
           <p className="mirror__note">
-            {problem ? <>📷 {CAMERA_NOTE[problem]} </> : 'Play along with Lexi – a real mirror helps! '}
+            {problem ? <>📷 {t(CAMERA_NOTE[problem])} </> : `${t('mirror.playAlong')} `}
             {problem !== 'insecure' && problem !== 'unsupported' && (
-              <button className="linkbtn" type="button" onClick={() => void startCamera()}>Use the camera</button>
+              <button className="linkbtn" type="button" onClick={() => void startCamera()}>{t('mirror.useCamera')}</button>
             )}
           </p>
         )}
@@ -407,20 +408,20 @@ export function Mirror({ mode }: { mode: string }) {
           <div className="row">
             {manual &&
               (step.kind === 'reps' ? (
-                <button className="pill go" type="button" disabled={!turn} onClick={() => handle(run.current.tapRep())}>👆 One more!</button>
+                <button className="pill go" type="button" disabled={!turn} onClick={() => handle(run.current.tapRep())}>{t('mirror.oneMore')}</button>
               ) : (
                 <button className="pill go" type="button" disabled={!turn || holding} onClick={() => setHolding(true)}>
-                  {holding ? 'Hold it…' : '⏱ Hold it!'}
+                  {t(holding ? 'mirror.holding' : 'mirror.holdIt')}
                 </button>
               ))}
-            <button className="chip chip--big" type="button" onClick={() => void showLexi(step)}>🔁 Show me</button>
-            <button className="chip chip--big" type="button" onClick={skip} disabled={cheer} aria-label="Skip this step">Skip ➜</button>
+            <button className="chip chip--big" type="button" onClick={() => void showLexi(step)}>{t('mirror.showMe')}</button>
+            <button className="chip chip--big" type="button" onClick={skip} disabled={cheer} aria-label={t('mirror.skipLabel')}>{t('mirror.skip')}</button>
             {debugAllowed && !manual && (
               <button
                 className="chip chip--icon"
                 type="button"
                 aria-pressed={debug}
-                aria-label="Show detection numbers"
+                aria-label={t('mirror.debug')}
                 onClick={() => {
                   debugRef.current = !debug;
                   setDebug(!debug);
@@ -432,7 +433,7 @@ export function Mirror({ mode }: { mode: string }) {
           </div>
         )}
         {phase === 'rate' && (
-          <AdultBar onRate={rate} prompt="Grown-up: how did the exercise go?" labels={{ said: 'Did it', tried: 'Tried', not_yet: 'Not yet' }} />
+          <AdultBar onRate={rate} prompt={t('mirror.rate')} labels={{ said: t('mirror.didIt') }} />
         )}
       </div>
 

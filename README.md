@@ -1,6 +1,6 @@
 # Lexino
 
-Home practice for children (2–7) with speech delays. Child games + a grown-up area (progress, diagnostic card, weekly plan, guides). Supports the speech therapist; does not replace them. English only (MVP).
+Home practice for children (2–7) with speech delays. Child games + a grown-up area (progress, diagnostic card, weekly plan, guides). Supports the speech therapist; does not replace them. Interface in Kazakh, Russian and English.
 
 ## Run
 
@@ -29,6 +29,14 @@ Drop files in `public/audio/<folder>/<name>.<mp3|wav|m4a|ogg>`. Name = card id. 
 Check what is still missing: `npm run audio:check`.
 
 Your existing files: copy `item_game/audios/*` into `public/audio/words/` (rename `t-shirt.mp3` stays as is), memory-game sounds into `public/audio/sounds/`, and images into `public/images/`. Cards without a photo show an emoji placeholder; set the card's `image` field in `content.ts` to use a file from `public/images/`.
+
+## Languages (Қазақша · Русский · English)
+
+The grown-up dashboard has a **ҚАЗ / РУС / ENG** switch in its top-right corner. It changes the text everywhere – the child's games and the grown-up pages – and is remembered on the device. Before anyone chooses, a Kazakh or Russian browser starts in that language; any other starts in English.
+
+- **Interface text:** `src/i18n/ui.en.ts` (defines every key), `ui.kk.ts`, `ui.ru.ts`. A missing or extra key is a TypeScript error.
+- **Content** (card words, game names, guides, the diagnostic card, Smart mirror and Do as I say instructions): `src/i18n/content.kk.ts`, `content.ru.ts`, keyed by the ids in `src/lib/`. English stays in the original tables. `npm test` checks every id has a translation.
+- **Recordings per language:** put them in `public/audio/kk/<folder>/` and `public/audio/ru/<folder>/` (same folders and names as above; the plain folders are English). `sounds/` and `phonemes/` are shared by all languages. A Kazakh or Russian screen never plays an English voice – without its recording it is silent, and the grown-up reads the text.
 
 ## Smart mirror (articulation gymnastics)
 

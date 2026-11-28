@@ -5,6 +5,8 @@ import { logEvent } from '../lib/repo';
 import { sample, shuffle, wait, confettiAtElement } from '../lib/util';
 import { Dots } from '../components/Dots';
 import { Finish } from '../components/Finish';
+import { useT, type MsgKey } from '../i18n';
+import { tx } from '../i18n/tx';
 
 const say = (c: AacCard) => playFirst([`aac/${c.id}`, `words/${c.id}`], { gap: 450 });
 
@@ -31,6 +33,7 @@ function Board() {
   const [page, setPage] = useState<'core' | 'things'>('core');
   const [speaking, setSpeaking] = useState(-1);
   const busy = useRef(false);
+  const t = useT();
 
   function add(c: AacCard) {
     sfx('tap');
@@ -54,19 +57,19 @@ function Board() {
     <div className="aacboard">
       <div className="strip">
         <div className="strip__cards">
-          {strip.length === 0 && <span className="strip__hint">Tap cards to say what you want 👇</span>}
+          {strip.length === 0 && <span className="strip__hint">{t('aac.hint')}</span>}
           {strip.map((c, k) => (
             <span key={k} className={`strip__card ${speaking === k ? 'on' : ''}`} style={{ ['--c' as string]: c.color }}>
               <span>{c.emoji}</span><small>{c.word}</small>
             </span>
           ))}
         </div>
-        <button type="button" className="pill go" onClick={() => void speak()} disabled={!strip.length}>🔊 Say it</button>
-        <button type="button" className="chip chip--icon" aria-label="Clear" onClick={() => setStrip([])} disabled={!strip.length}>✖</button>
+        <button type="button" className="pill go" onClick={() => void speak()} disabled={!strip.length}>{t('aac.say')}</button>
+        <button type="button" className="chip chip--icon" aria-label={t('aac.clear')} onClick={() => setStrip([])} disabled={!strip.length}>✖</button>
       </div>
       <nav className="modes">
-        <button className="chip" aria-pressed={page === 'core'} type="button" onClick={() => setPage('core')}>Words</button>
-        <button className="chip" aria-pressed={page === 'things'} type="button" onClick={() => setPage('things')}>Things</button>
+        <button className="chip" aria-pressed={page === 'core'} type="button" onClick={() => setPage('core')}>{t('aac.words')}</button>
+        <button className="chip" aria-pressed={page === 'things'} type="button" onClick={() => setPage('things')}>{t('aac.things')}</button>
       </nav>
       <div className="grid grid--aac">
         {(page === 'core' ? AAC_CORE : AAC_THINGS).map((c) => <CardBtn key={c.id} c={c} onClick={() => add(c)} />)}
@@ -84,6 +87,7 @@ function AskFor() {
   const [step, setStep] = useState<'want' | 'item' | 'got'>('want');
   const [finished, setFinished] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const t = useT();
   const target = items[i];
   const options = useMemo(() => shuffle(sample(items, 3).concat(target)).filter((v, k, a) => a.indexOf(v) === k), [items, target]);
 
@@ -110,15 +114,15 @@ function AskFor() {
       <Dots total={items.length} done={i} />
       <div className="ask__stage" ref={box}>
         <span className="ask__who">{step === 'got' ? '😋' : '🐻'}</span>
-        <div className="speech">{step === 'got' ? `Yum! ${target.word}!` : <>Teddy wants <b>{target.word}</b> {target.emoji}</>}</div>
+        <div className="speech">{step === 'got' ? t('ask.yum', { word: target.word }) : <>{tx(t('ask.wants'), { word: <b>{target.word}</b> })} {target.emoji}</>}</div>
         <span className={`ask__thing ${step === 'got' ? 'given' : ''}`}>{target.emoji}</span>
       </div>
-      <p className="hint-line">{step === 'want' ? 'Tap “I want”' : step === 'item' ? 'Now tap what Teddy wants' : '🎉'}</p>
+      <p className="hint-line">{step === 'want' ? t('ask.tapWant', { want: AAC_BY_ID.want.word }) : step === 'item' ? t('ask.tapItem') : '🎉'}</p>
       <div className="grid grid--aac small">
         {step === 'want' && <CardBtn c={AAC_BY_ID.want} onClick={() => void pickWant(AAC_BY_ID.want)} />}
         {step === 'item' && options.map((c) => <CardBtn key={c.id} c={c} onClick={(el) => void pickItem(c, el)} />)}
       </div>
-      {finished && <Finish onAgain={() => { setFinished(false); setI(0); setStep('want'); setSeed((s) => s + 1); }} title="Great asking!" />}
+      {finished && <Finish onAgain={() => { setFinished(false); setI(0); setStep('want'); setSeed((s) => s + 1); }} title={t('ask.done')} />}
     </div>
   );
 }
@@ -126,10 +130,10 @@ function AskFor() {
 /* ---------------------------------------------- help / more / stop scenarios */
 
 type Scenario = 'help' | 'more' | 'stop';
-const SCEN: Record<Scenario, { prompt: string; emoji: string; done: string }> = {
-  help: { prompt: 'The jar is stuck! What can you say?', emoji: '🫙', done: '🍪 Thank you!' },
-  more: { prompt: 'Teddy loves cookies! One is not enough…', emoji: '🍪', done: '🍪🍪🍪 Yummy!' },
-  stop: { prompt: 'The ball is rolling away! What can you say?', emoji: '⚽', done: '✋ Phew, it stopped!' },
+const SCEN: Record<Scenario, { prompt: MsgKey; emoji: string; done: MsgKey }> = {
+  help: { prompt: 'scen.help', emoji: '🫙', done: 'scen.helpDone' },
+  more: { prompt: 'scen.more', emoji: '🍪', done: 'scen.moreDone' },
+  stop: { prompt: 'scen.stop', emoji: '⚽', done: 'scen.stopDone' },
 };
 
 function HelpMe() {
@@ -139,6 +143,7 @@ function HelpMe() {
   const [wrong, setWrong] = useState(0);
   const [done, setDone] = useState(false);
   const [finished, setFinished] = useState(false);
+  const t = useT();
   const s = rounds[i];
   const cards = useMemo(() => shuffle(['help', 'more', 'stop'].map((id) => AAC_BY_ID[id])), [i, seed]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -160,15 +165,15 @@ function HelpMe() {
   return (
     <div className="ask">
       <Dots total={rounds.length} done={i} />
-      <div className="prompt prompt--static"><span>{SCEN[s].prompt}</span></div>
+      <div className="prompt prompt--static"><span>{t(SCEN[s].prompt)}</span></div>
       <div className={`ask__stage scen scen--${s} ${done ? 'solved' : ''}`}>
         <span className="scen__thing">{done && s === 'more' ? '🍪🍪🍪' : SCEN[s].emoji}</span>
-        {done && <div className="speech">{SCEN[s].done}</div>}
+        {done && <div className="speech">{t(SCEN[s].done)}</div>}
       </div>
       <div className="grid grid--aac small">
         {cards.map((c) => <CardBtn key={c.id} c={c} className={wrong >= 2 && c.id === s ? 'hint' : ''} onClick={(el) => void pick(c, el)} />)}
       </div>
-      {finished && <Finish onAgain={() => { setFinished(false); setI(0); setSeed((x) => x + 1); }} title="You asked so well!" />}
+      {finished && <Finish onAgain={() => { setFinished(false); setI(0); setSeed((x) => x + 1); }} title={t('scen.done')} />}
     </div>
   );
 }

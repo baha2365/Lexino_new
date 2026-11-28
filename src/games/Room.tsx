@@ -7,6 +7,7 @@ import { confetti } from '../lib/util';
 import { Dots } from '../components/Dots';
 import { Finish } from '../components/Finish';
 import { RoomScene, type RoomEvents } from './room/RoomScene';
+import { useT } from '../i18n';
 
 /**
  * "Do as I say" – the method's Block 3 (spatial prepositions, number, two-step instructions) as a
@@ -33,11 +34,12 @@ export function Room({ mode }: { mode: string }) {
   const timers = useRef<number[]>([]);
   const lastDrop = useRef<unknown>(null); // for automated checks in development
   const trial = trials[idx];
+  const t = useT();
 
   const later = (ms: number, fn: () => void) => {
     timers.current.push(window.setTimeout(() => alive.current && fn(), ms));
   };
-  const say = (t: Trial) => playKey(`prompts/room-${t.id}`, { gap: 0 });
+  const say = (tr: Trial) => playKey(`prompts/room-${tr.id}`, { gap: 0 });
   const stars = (id: string, n: number) => {
     const p = scene.current?.cheer(id);
     if (p) confetti(p.x, p.y, n);
@@ -56,7 +58,7 @@ export function Room({ mode }: { mode: string }) {
       unmet.map((g) => ({ p: goalSpot(g.rel, FURNITURE[g.target], g.kind, r.facing), r: ITEM[g.kind].r })),
       free.filter((p) => kinds.has(p.kind)).map((p) => p.id),
     );
-    setStatus('Look where it goes ✨');
+    setStatus(t('room.lookWhere'));
     if (!demo) return;
     const g = unmet[0];
     const it = free.find((p) => p.kind === g.kind);
@@ -74,14 +76,14 @@ export function Room({ mode }: { mode: string }) {
     s.interactive = false;
     sfx('yay');
     stars(id, 22);
-    setStatus('⭐ Great listening!');
-    const t = r.trial;
+    setStatus(t('room.great'));
+    const tr = r.trial;
     logEvent({
       game: 'room',
       skill: 'understanding',
       result: r.firstTry ? 'correct' : 'assisted',
-      cardId: t.id,
-      meta: { level, relations: t.goals.map((g) => g.rel), errors: r.errors, help: r.level },
+      cardId: tr.id,
+      meta: { level, relations: tr.goals.map((g) => g.rel), errors: r.errors, help: r.level },
     });
     later(1700, () => {
       if (idx + 1 >= trials.length) setFinished(true);
@@ -97,7 +99,7 @@ export function Room({ mode }: { mode: string }) {
       case 'wrong': {
         sfx('boop'); // soft, never a buzzer
         if (from) void s.returnItem(p.id, from);
-        setStatus('Listen again 👂');
+        setStatus(t('room.listenAgain'));
         void say(r.trial);
         const demoNow = r.level === 2 && (r.errors - 3) % 2 === 0; // on the 3rd wrong try, then every 2nd
         if (r.level >= 1) later(650, () => showHints(r, demoNow));
@@ -107,13 +109,13 @@ export function Room({ mode }: { mode: string }) {
         sfx('pop');
         s.lock(p.id);
         stars(p.id, 8);
-        setStatus(`More! ${EMOJI[p.kind]}`);
+        setStatus(t('room.more', { emoji: EMOJI[p.kind] }));
         break;
       case 'goal':
         sfx('yay');
         s.lock(p.id);
         stars(p.id, 12);
-        setStatus('Yes! And the other one? ✌️');
+        setStatus(t('room.other'));
         break;
       case 'done':
         finishTrial(r, p.id);
@@ -134,7 +136,7 @@ export function Room({ mode }: { mode: string }) {
       const g = r.trial.goals.find((x, i) => !r.met[i] && x.rel === 'over' && x.kind === p.kind);
       const f = g && FURNITURE[g.target];
       s.setOver(f ? { x: f.x, y: f.top, z: f.z } : null, r.overProgress);
-      if (r.overProgress > 0 && r.overProgress < 1) setStatus('Hold it there… ⏳');
+      if (r.overProgress > 0 && r.overProgress < 1) setStatus(t('room.holdThere'));
       if (v) verdict(v, p);
     },
     drop(p, from) {
@@ -188,29 +190,29 @@ export function Room({ mode }: { mode: string }) {
     };
   }, []);
 
-  useEffect(() => preload(trials.map((t) => `prompts/room-${t.id}`)), [trials]);
+  useEffect(() => preload(trials.map((tr) => `prompts/room-${tr.id}`)), [trials]);
 
   // each instruction: things go to their places, the camera to its angle, then the instruction is said
   useEffect(() => {
     const s = scene.current;
     if (!ready || !s) return;
-    const t = trials[idx];
-    const spec = viewFor(t);
+    const tr = trials[idx];
+    const spec = viewFor(tr);
     const facing = facingOf(spec);
-    const spots = startSpots(t);
-    const r = new TrialRun(t, facing);
+    const spots = startSpots(tr);
+    const r = new TrialRun(tr, facing);
     run.current = r;
     setStatus('');
     let live = true;
-    void s.setTrial(spots, spec, focusPoints(t, spots, facing)).then(() => {
+    void s.setTrial(spots, spec, focusPoints(tr, spots, facing)).then(() => {
       if (!live) return;
       s.interactive = true;
-      setStatus(t.goals.length > 1 ? 'Two things to do! ✌️' : 'Move it with your finger 👆');
-      void say(t);
+      setStatus(t(tr.goals.length > 1 ? 'room.two' : 'room.move'));
+      void say(tr);
     });
     const tick = window.setInterval(() => {
       if (live && s.interactive && r.tick(1000)) {
-        void say(t);
+        void say(tr);
         showHints(r, false);
       }
     }, 1000);
@@ -240,18 +242,18 @@ export function Room({ mode }: { mode: string }) {
         {!ready && !failed && (
           <div className="room__card" role="status">
             <span className="room__spin" aria-hidden="true">🧺</span>
-            <b>Setting up the room…</b>
+            <b>{t('room.loading')}</b>
           </div>
         )}
         {failed && (
           <div className="room__card">
-            <b>The 3D room can’t open on this device.</b>
-            <small>Try another game, or a newer browser.</small>
+            <b>{t('room.failed')}</b>
+            <small>{t('room.failedHint')}</small>
           </div>
         )}
       </div>
       <div className="room__status" aria-live="polite">{status}</div>
-      {finished && <Finish title="Great listening!" onAgain={again} />}
+      {finished && <Finish title={t('room.done')} onAgain={again} />}
     </div>
   );
 }

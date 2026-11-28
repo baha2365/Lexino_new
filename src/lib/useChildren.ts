@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth';
 import { getActiveChildId, listChildren, setActiveChildId } from './repo';
 import type { Child } from './types';
+import { t } from '../i18n';
 
 /** Children visible to this account (or to this device in local mode) and the one currently selected. */
 export function useChildren() {
@@ -25,7 +26,7 @@ export function useChildren() {
       } else setActive(null);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load children');
+      setError(e instanceof Error ? e.message : t('err.loadChildren'));
     } finally {
       setLoading(false);
     }

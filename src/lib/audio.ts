@@ -1,14 +1,26 @@
 import manifest from 'virtual:audio-manifest';
 import { getSettings } from './settings';
+import { getLang } from '../i18n';
 
 /**
  * Audio keys look like "words/apple", "sounds/cow", "phonemes/ma", "phrases/mom-sleeps",
  * "aac/want", "prompts/great". The file is found automatically in public/audio/<folder>/.
  * A missing recording never breaks a game: it just stays silent (see `npm run audio:check`).
+ *
+ * Spoken recordings follow the interface language: public/audio/kk/<folder>/ and
+ * public/audio/ru/<folder>/ (public/audio/en/<folder>/ or the plain folders for English).
+ * Sounds and phonemes are the same in every language, so they fall back to the plain folders.
+ * A Kazakh or Russian screen never plays an English voice: without its recording it stays silent.
  */
 
 const norm = (k: string) => k.toLowerCase();
-export const hasAudio = (key: string): boolean => !!manifest[norm(key)];
+const SHARED = ['sounds/', 'phonemes/'];
+function urlOf(key: string): string | undefined {
+  const k = norm(key);
+  const lang = getLang();
+  return manifest[`${lang}/${k}`] ?? (lang === 'en' || SHARED.some((p) => k.startsWith(p)) ? manifest[k] : undefined);
+}
+export const hasAudio = (key: string): boolean => !!urlOf(key);
 export const allAudioKeys = (): string[] => Object.keys(manifest);
 
 const cache = new Map<string, HTMLAudioElement>();
@@ -16,7 +28,7 @@ let current: { a: HTMLAudioElement; done: () => void } | null = null;
 const warned = new Set<string>();
 
 function get(key: string): HTMLAudioElement | null {
-  const url = manifest[norm(key)];
+  const url = urlOf(key);
   if (!url) {
     if (!warned.has(key)) {
       warned.add(key);

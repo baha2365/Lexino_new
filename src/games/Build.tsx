@@ -5,6 +5,9 @@ import { logEvent } from '../lib/repo';
 import { sample, shuffle, wait, confettiAtElement } from '../lib/util';
 import { Dots } from '../components/Dots';
 import { Finish } from '../components/Finish';
+import { useT } from '../i18n';
+import { tx } from '../i18n/tx';
+import { phonemeKey } from '../i18n/syllables';
 
 export function Build({ mode }: { mode: string }) {
   const [seed, setSeed] = useState(0);
@@ -41,6 +44,7 @@ export function Build({ mode }: { mode: string }) {
 /* ------------------------------------------------------------- syllable train */
 
 function Train({ word, onDone }: { word: TrainWord; onDone: () => void }) {
+  const t = useT();
   const tiles = useMemo(() => shuffle(word.syllables.map((s, k) => ({ s, k }))), [word]);
   const [placed, setPlaced] = useState<number[]>([]); // tile k's placed
   const [wrong, setWrong] = useState(0);
@@ -50,13 +54,13 @@ function Train({ word, onDone }: { word: TrainWord; onDone: () => void }) {
 
   useEffect(() => { preload([`phrases/${word.id}`]); }, [word]);
 
-  async function tap(t: { s: string; k: number }, el: HTMLElement) {
-    if (done || placed.includes(t.k)) return;
+  async function tap(tile: { s: string; k: number }, el: HTMLElement) {
+    if (done || placed.includes(tile.k)) return;
     const expected = word.syllables[placed.length];
-    if (t.s !== expected) { sfx('boop'); setWrong((w) => w + 1); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
+    if (tile.s !== expected) { sfx('boop'); setWrong((w) => w + 1); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
     sfx('pop');
-    void playKey(`phonemes/${t.s}`, { gap: 0 });
-    const next = [...placed, t.k];
+    void playKey(phonemeKey(tile.s), { gap: 0 });
+    const next = [...placed, tile.k];
     setPlaced(next);
     if (next.length === word.syllables.length) {
       logEvent({ game: 'build', skill: 'phrases', result: wrong ? 'assisted' : 'correct', cardId: word.id, meta: { mode: 'train', wrong } });
@@ -71,7 +75,7 @@ function Train({ word, onDone }: { word: TrainWord; onDone: () => void }) {
 
   return (
     <>
-      <div className="prompt prompt--static"><span>Make the train say <b>{word.id.replace(/-/g, ' · ')}</b></span></div>
+      <div className="prompt prompt--static"><span>{tx(t('build.train'), { word: <b>{word.syllables.join(' · ')}</b> })}</span></div>
       <div className={`train ${go ? 'go' : ''}`} ref={wagons}>
         <span className="engine" aria-hidden="true">🚂</span>
         {word.syllables.map((s, k) => (
@@ -139,17 +143,18 @@ function Words({ phrase, mode, onDone }: { phrase: Phrase; mode: string; onDone:
 /* ------------------------------------------------------------ picture steps */
 
 function Steps({ seq, onDone }: { seq: Sequence; onDone: () => void }) {
+  const t = useT();
   const tiles = useMemo(() => shuffle(seq.steps.map((s, k) => ({ ...s, k }))), [seq]);
   const [placed, setPlaced] = useState<number[]>([]);
   const [wrong, setWrong] = useState(0);
   const row = useRef<HTMLDivElement>(null);
   const done = placed.length === seq.steps.length;
 
-  async function tap(t: { k: number }, el: HTMLElement) {
-    if (done || placed.includes(t.k)) return;
-    if (t.k !== placed.length) { sfx('boop'); setWrong((w) => w + 1); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
+  async function tap(tile: { k: number }, el: HTMLElement) {
+    if (done || placed.includes(tile.k)) return;
+    if (tile.k !== placed.length) { sfx('boop'); setWrong((w) => w + 1); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
     sfx('pop');
-    const next = [...placed, t.k];
+    const next = [...placed, tile.k];
     setPlaced(next);
     if (next.length === seq.steps.length) {
       logEvent({ game: 'build', skill: 'phrases', result: wrong ? 'assisted' : 'correct', cardId: seq.id, meta: { mode: 'steps', wrong } });
@@ -161,7 +166,7 @@ function Steps({ seq, onDone }: { seq: Sequence; onDone: () => void }) {
 
   return (
     <>
-      <div className="prompt prompt--static"><span><b>{seq.title}</b> – what happens first?</span></div>
+      <div className="prompt prompt--static"><span>{tx(t('build.steps'), { title: <b>{seq.title}</b> })}</span></div>
       <div className="slots" ref={row}>
         {seq.steps.map((_s, k) => (
           <div key={k} className={`slot slot--pic ${placed.length > k ? 'full' : ''} ${placed.length === k ? 'next' : ''}`}>

@@ -6,6 +6,8 @@ import { sample, shuffle, wait, confettiAtElement } from '../lib/util';
 import { CardFace } from '../components/CardFace';
 import { Dots } from '../components/Dots';
 import { Finish } from '../components/Finish';
+import { useT } from '../i18n';
+import { tx } from '../i18n/tx';
 
 interface Round { target: Card; options: Card[] }
 
@@ -37,6 +39,7 @@ export function Pick({ mode }: { mode: string }) {
   const [seed, setSeed] = useState(0);
   const rounds = useMemo(() => makeRounds(mode), [mode, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const lotto = mode === 'lotto';
+  const t = useT();
   const [i, setI] = useState(0);
   const [wrong, setWrong] = useState<string[]>([]);
   const [covered, setCovered] = useState<string[]>([]);
@@ -89,7 +92,7 @@ export function Pick({ mode }: { mode: string }) {
       <Dots total={rounds.length} done={i} />
       <button className="prompt" type="button" onClick={() => void ask()}>
         <span className="spk" aria-hidden="true">🔊</span>
-        <span>Where is the <b>{round.target.word}</b>?</span>
+        <span>{tx(t('pick.where'), { word: <b>{round.target.word}</b> })}</span>
       </button>
       <div ref={grid} className={`grid grid--pick n${round.options.length}`}>
         {round.options.map((c) => (
@@ -105,7 +108,7 @@ export function Pick({ mode }: { mode: string }) {
           </button>
         ))}
       </div>
-      {finished && <Finish onAgain={() => { setFinished(false); setI(0); setCovered([]); setSeed((s) => s + 1); }} title="You found them all!" />}
+      {finished && <Finish onAgain={() => { setFinished(false); setI(0); setCovered([]); setSeed((s) => s + 1); }} title={t('pick.done')} />}
     </div>
   );
 }

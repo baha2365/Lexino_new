@@ -9,6 +9,8 @@ import { AdultBar, type Rating } from '../components/AdultBar';
 import { ListenRing, useListen } from '../components/useListen';
 import { Finish } from '../components/Finish';
 import { Dots } from '../components/Dots';
+import { useT } from '../i18n';
+import { showSyllable } from '../i18n/syllables';
 
 export function Echo({ mode }: { mode: string }) {
   const items = ECHO_LEVELS[mode] ?? ECHO_LEVELS.vowels;
@@ -19,6 +21,7 @@ export function Echo({ mode }: { mode: string }) {
   const [done, setDone] = useState(false);
   const mascot = useRef<MascotHandle>(null);
   const { slow } = useSettings();
+  const t = useT();
   const { listening, level, run, stop } = useListen();
   const alive = useRef(true);
 
@@ -78,19 +81,19 @@ export function Echo({ mode }: { mode: string }) {
       <Dots total={items.length} done={idx} />
       <div className="echo__mirror">
         <Mascot ref={mascot} closeUp={closeUp} />
-        <div className="echo__label" aria-live="polite">{current.toUpperCase()}</div>
+        <div className="echo__label" aria-live="polite">{showSyllable(current).toUpperCase()}</div>
       </div>
       <div className="echo__status">
-        {turn ? <b>Your turn! 🎤</b> : <b>Watch Lexi 👀</b>}
-        {heard && <span className="heard">⭐ I heard you!</span>}
+        {turn ? <b>{t('echo.yourTurn')}</b> : <b>{t('echo.watch')}</b>}
+        {heard && <span className="heard">{t('common.heard')}</span>}
       </div>
       <div className="row">
-        <button className="chip chip--big" type="button" onClick={() => void demo()}>🔁 Again</button>
-        <button className="chip chip--big" type="button" aria-pressed={closeUp} onClick={() => setCloseUp((v) => !v)}>🔍 {closeUp ? 'Whole face' : 'Mouth'}</button>
+        <button className="chip chip--big" type="button" onClick={() => void demo()}>{t('echo.again')}</button>
+        <button className="chip chip--big" type="button" aria-pressed={closeUp} onClick={() => setCloseUp((v) => !v)}>🔍 {t(closeUp ? 'echo.face' : 'echo.mouth')}</button>
       </div>
       <ListenRing listening={listening} level={level} />
-      <AdultBar onRate={rate} prompt="Grown-up: did they copy the sound?" />
-      {done && <Finish onAgain={() => { setDone(false); setIdx(0); }} title="Great copying!" />}
+      <AdultBar onRate={rate} prompt={t('echo.rate')} />
+      {done && <Finish onAgain={() => { setDone(false); setIdx(0); }} title={t('echo.done')} />}
     </div>
   );
 }

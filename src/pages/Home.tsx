@@ -7,11 +7,13 @@ import { unlockAudio } from '../lib/audio';
 import { useChildren } from '../lib/useChildren';
 import { HoldButton } from '../components/HoldButton';
 import type { GameId } from '../lib/types';
+import { useT } from '../i18n';
 
 /** The child's home: four big buttons for today, plus "all games" and the always-available talk board. */
 export function Home() {
   const nav = useNavigate();
   const { active, loading } = useChildren();
+  const t = useT();
   const [mix, setMix] = useState<GameId[]>(['sound-toys', 'pick', 'echo', 'pairs']);
 
   useEffect(() => {
@@ -34,11 +36,11 @@ export function Home() {
     <div className="screen home">
       <header className="bar">
         <div className="brand">Lexino</div>
-        <HoldButton label="Grown-ups: press and hold" onDone={() => nav('/adult')}>🔒</HoldButton>
+        <HoldButton label={t('home.hold')} onDone={() => nav('/adult')}>🔒</HoldButton>
       </header>
       <main className="stage">
-        <h1 className="hello">{loading ? '…' : <>Hi{active ? `, ${active.name}` : ''}! 👋</>}</h1>
-        <p className="sub">Let’s play!</p>
+        <h1 className="hello">{loading ? '…' : active ? t('home.hiName', { name: active.name }) : t('home.hi')}</h1>
+        <p className="sub">{t('home.letsPlay')}</p>
         <div className="mix">
           {mix.map((id) => {
             const g = GAME_BY_ID[id];
@@ -51,8 +53,8 @@ export function Home() {
           })}
         </div>
         <div className="row">
-          <button type="button" className="pill pill--alt" onClick={() => go('/games')}>All games</button>
-          <button type="button" className="pill" onClick={() => go('/play/request')}>💬 Talk</button>
+          <button type="button" className="pill pill--alt" onClick={() => go('/games')}>{t('home.allGames')}</button>
+          <button type="button" className="pill" onClick={() => go('/play/request')}>{t('home.talk')}</button>
         </div>
       </main>
     </div>

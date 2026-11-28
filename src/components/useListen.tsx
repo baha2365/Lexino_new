@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listen, releaseMic, type ListenResult } from '../lib/voice';
 import { getSettings } from '../lib/settings';
+import { useT } from '../i18n';
 
 /**
  * Optional "I'm listening" step. Only runs if the grown-up turned on the microphone in Settings.
@@ -36,11 +37,12 @@ export function useListen() {
 }
 
 export function ListenRing({ listening, level }: { listening: boolean; level: number }) {
+  const t = useT();
   if (!listening) return null;
   return (
     <div className="ring" aria-live="polite" style={{ ['--lvl' as string]: level }}>
       <span aria-hidden="true">🎤</span>
-      <small>I’m listening…</small>
+      <small>{t('listen.on')}</small>
     </div>
   );
 }

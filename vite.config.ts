@@ -7,6 +7,7 @@ import path from 'node:path';
 /**
  * Virtual module "virtual:audio-manifest": scans public/audio/<folder>/<name>.<ext>
  * and exposes { "<folder>/<name>": "./audio/<folder>/<name>.<ext>" }.
+ * Recordings in a language (public/audio/kk/<folder>/…, ru/, en/) get the key "<lang>/<folder>/<name>".
  * Drop a recording in the right folder and it is picked up - no code or extension to configure.
  */
 function audioManifest(): Plugin {
@@ -15,17 +16,26 @@ function audioManifest(): Plugin {
   const root = path.resolve('public/audio');
   const EXT = /\.(mp3|wav|m4a|aac|ogg|oga|opus|webm)$/i;
 
-  function scan(): Record<string, string> {
-    const out: Record<string, string> = {};
-    if (!fs.existsSync(root)) return out;
-    for (const folder of fs.readdirSync(root, { withFileTypes: true })) {
+  const LANGS = ['en', 'kk', 'ru'];
+
+  function scanDir(dir: string, prefix: string, out: Record<string, string>) {
+    for (const folder of fs.readdirSync(dir, { withFileTypes: true })) {
       if (!folder.isDirectory()) continue;
-      for (const file of fs.readdirSync(path.join(root, folder.name))) {
+      if (!prefix && LANGS.includes(folder.name)) {
+        scanDir(path.join(dir, folder.name), `${folder.name}/`, out);
+        continue;
+      }
+      for (const file of fs.readdirSync(path.join(dir, folder.name))) {
         if (!EXT.test(file)) continue;
-        const key = `${folder.name}/${file.replace(EXT, '')}`.toLowerCase();
-        out[key] = `./audio/${folder.name}/${file}`;
+        const key = `${prefix}${folder.name}/${file.replace(EXT, '')}`.toLowerCase();
+        out[key] = `./audio/${prefix}${folder.name}/${file}`;
       }
     }
+  }
+
+  function scan(): Record<string, string> {
+    const out: Record<string, string> = {};
+    if (fs.existsSync(root)) scanDir(root, '', out);
     return out;
   }
 
