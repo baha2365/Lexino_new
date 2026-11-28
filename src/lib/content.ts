@@ -271,6 +271,13 @@ export const GAMES: GameMeta[] = [
     modes: [{ id: '2', label: '2 cards' }, { id: '3', label: '3 cards' }, { id: '4', label: '4 cards' }, { id: 'body', label: 'Body' }, { id: 'lotto', label: 'Lotto' }],
   },
   {
+    // Block 3 of the method (prepositions and grammar) / Module 4 «Выполни поручение», in a 3D room.
+    // Mode ids must match POOLS in src/lib/room/trials.ts.
+    id: 'room', title: 'Do as I say', emoji: '🧺', color: '#b8e0d2', skill: 'understanding',
+    tagline: 'In, on, under, behind – move things in a 3D room',
+    modes: [{ id: 'basic', label: 'In · On · Under' }, { id: 'hard', label: 'Behind · Over · Many' }, { id: 'two', label: 'Two steps' }],
+  },
+  {
     id: 'sort', title: 'Drag & sort', emoji: '🪣', color: '#a8e0c0', skill: 'words',
     tagline: 'Odd one out, baskets, feeding',
     modes: [{ id: 'odd', label: 'Odd one out' }, { id: 'baskets', label: 'Two baskets' }, { id: 'feed', label: 'Feed the bear' }, { id: 'dress', label: 'Dress the doll' }],

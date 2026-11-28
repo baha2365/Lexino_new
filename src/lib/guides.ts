@@ -106,6 +106,41 @@ export const GUIDES: Record<GameId, Guide> = {
     homeTasks: ['Ask "Give me the spoon" at meals.', 'Hide a toy in a pile and ask "Where is the car?"'],
     criteria: ['Chooses correctly from 2 without help', 'From 3 without help', 'From 4 without help', 'Understands body-part names'],
   },
+  room: {
+    goal: 'Understand spatial prepositions and longer instructions: move the cat, the ball or the apple where you are told – in, on, under, behind, in front of, over – then two things in one instruction. Based on the method’s Block 3 (Filicheva & Chirkina) and the «Do as I say» exercise.',
+    skills: [
+      'Basic prepositions: in, on, under (level 3А)',
+      'Harder ones: behind / in front of, over (level 3Б)',
+      'Number: “the apple” vs “the apples” (level 3Б)',
+      'Two-step instructions held in memory (level 3В)',
+      'Names of objects, listening without gestures',
+    ],
+    materials: ['Real toys: a box, a basket, a small table or chair, a toy cat, a ball, apples', 'A blanket or cloth to hide things behind'],
+    steps: [
+      'Say the instruction once, clearly, without pointing or looking at the place – the child must understand the words alone.',
+      'The child moves the thing with a finger. Things land where the finger points in the room: moving onto the front of the box puts a thing right behind it.',
+      'A wrong move simply glides back – no “wrong” sound. After two tries the other things step away and the place glows; after three, the thing shows the move.',
+      'Start with “In · On · Under”. Move on when the child gets 2 of 3 right the first time (as in the method’s screening).',
+      'Repeat with real toys: “Put the bear under the chair”, “Hide the car behind the box”.',
+    ],
+    tips: [
+      'Do not repeat the instruction many times – once, then wait. Tap 🔊 to hear it again if needed.',
+      'Over (“hold it over the basket”) means holding it there – letting go drops it in.',
+      'Two-step instructions train memory: say both parts in one go, never one at a time.',
+      'If the child gets stuck, play the same thing with real toys first.',
+    ],
+    homeTasks: [
+      'Tidy up with prepositions: “Put the car in the box, the book on the shelf.”',
+      'Hide-and-seek with a toy: “Is the bunny under the bed? Behind the door?”',
+      'At the table: “Put the spoon in the cup, and the cup on the plate.”',
+    ],
+    criteria: [
+      'Follows in / on / under without gestures',
+      'Follows behind / in front of and over',
+      'Tells “the apple” from “the apples”',
+      'Follows a two-step instruction',
+    ],
+  },
   sort: {
     goal: 'Group things by category and learn what belongs together: odd one out, two baskets, feeding, dressing.',
     skills: ['Classification', 'Words in categories', 'Fine motor (drag)', 'Following simple instructions'],

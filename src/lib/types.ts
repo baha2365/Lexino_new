@@ -5,6 +5,7 @@ export type GameId =
   | 'echo'
   | 'mirror'
   | 'pick'
+  | 'room'
   | 'sort'
   | 'pairs'
   | 'build'

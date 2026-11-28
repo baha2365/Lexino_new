@@ -5,6 +5,7 @@ import path from 'node:path';
 
 const src = fs.readFileSync('src/lib/content.ts', 'utf8');
 const mirror = fs.readFileSync('src/lib/mirror/exercises.ts', 'utf8');
+const room = fs.readFileSync('src/lib/room/trials.ts', 'utf8');
 const root = 'public/audio';
 const EXT = /\.(mp3|wav|m4a|aac|ogg|oga|opus|webm)$/i;
 
@@ -27,6 +28,8 @@ const need = {
     'where-is', 'what-is-it', 'want-this', 'praise-1', 'praise-2', 'praise-3',
     // Smart mirror: one instruction per exercise step, e.g. prompts/mirror-fence
     ...new Set([...mirror.matchAll(/kind: '(?:hold|reps)', id: '([^']+)'/g)].map((m) => `mirror-${m[1]}`)),
+    // Do as I say: one per instruction, e.g. prompts/room-cat-under-table
+    ...[...room.matchAll(/\bt\('([a-z-]+)', '/g)].map((m) => `room-${m[1]}`),
   ],
 };
 // echo levels

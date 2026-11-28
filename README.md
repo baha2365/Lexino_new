@@ -24,7 +24,7 @@ Drop files in `public/audio/<folder>/<name>.<mp3|wav|m4a|ogg>`. Name = card id. 
 | `phonemes/` | vowels and syllables: `a`, `o`, `ma`, `pa`, ... (see `ECHO_LEVELS`) |
 | `phrases/` | two-word phrases and sentences, by id |
 | `aac/` | request cards: `want`, `drink`, `help`, ... (see `AAC_CORE`) |
-| `prompts/` | `where-is`, `what-is-it`, `want-this`, `praise-1`, `praise-2`, `praise-3`; Smart mirror instructions: `mirror-window`, `mirror-fence`, `mirror-tube`, `mirror-pat`, `mirror-bite`, `mirror-brush-low`, `mirror-brush-up`, `mirror-cup` (the text to record is each step's `say` in `src/lib/mirror/exercises.ts`) |
+| `prompts/` | `where-is`, `what-is-it`, `want-this`, `praise-1`, `praise-2`, `praise-3`; Do as I say instructions: `room-<id>` (see below); Smart mirror instructions: `mirror-window`, `mirror-fence`, `mirror-tube`, `mirror-pat`, `mirror-bite`, `mirror-brush-low`, `mirror-brush-up`, `mirror-cup` (the text to record is each step's `say` in `src/lib/mirror/exercises.ts`) |
 
 Check what is still missing: `npm run audio:check`.
 
@@ -40,6 +40,17 @@ Module 2 of the method («Умное зеркало»): Lexi shows a lip / tongu
 - **Files:** the model is `public/models/face_landmarker.task` (Apache-2.0, from MediaPipe); the WASM engine is served from `node_modules/@mediapipe/tasks-vision` by `vite.config.ts` – in the build it lands in `dist/mediapipe/` (~15 MB, cached after the first use, not precached).
 - **Camera needs https** (or `localhost`). Testing on a phone over Wi-Fi with `npm run dev` needs an https dev URL or a deployed build.
 - **Tuning:** every threshold is in `TUNING` in `src/lib/mirror/exercises.ts`. In dev builds a 🔧 button shows the live numbers over the mirror; in a deployed build turn it on with `localStorage.setItem('lexino:mirror-debug', '1')`. Tongue thresholds especially should be checked on real children and phones.
+
+## Do as I say (3D room)
+
+The method's Block 3 – understanding prepositions and longer instructions – as a game in a 3D room (`public/models/lexino_objects.glb`: room, table, box, basket, cat, ball, apple). The child hears an instruction and carries a thing with a finger.
+
+- **Levels (mode chips), as in the method:** **In · On · Under** (3А) · **Behind · Over · Many** (3Б: behind / in front of, "hold it over", and number – "the apples") · **Two steps** (3В: "Put the apple in the basket, and the cat on the table").
+- **Real 3D dragging:** things land on the surface under the finger – floor, table top, box top, into the basket. Moving a thing onto the box's front puts it *right behind* the box, hidden by it (a faded see-through copy shows it while carried); its top means "on". The basket is a container: moving onto it means "in". Placements are judged in 3D, never by overlap on the screen.
+- **A camera per instruction:** low for "under" (the space under the table is open), high for "in", a raised front view for "behind / in front of", a side view for "over" – framed to fit any screen shape. The starting row never blocks the low views.
+- **Errorless:** a wrong drop glides back with a soft sound; after 2 tries (or a long pause) the other things step away and the place glows; from 3, the thing shows the move.
+- **Geometry, rules and the instruction list** are pure code in `src/lib/room/` (unit-tested, incl. "every goal is reachable from its own camera"); the 3D scene is `src/games/room/RoomScene.ts`. Furniture positions there must match the model's sizes if the model changes.
+- **Voice:** record `prompts/room-<id>` for each instruction (ids in `src/lib/room/trials.ts`; `npm run audio:check` lists them). Until then the text is shown and the grown-up reads it.
 
 ## Accounts & cloud (optional)
 

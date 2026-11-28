@@ -11,12 +11,14 @@ import { Build } from '../games/Build';
 import { Scenes } from '../games/Scenes';
 import { Request } from '../games/Request';
 import { Mirror } from '../games/Mirror';
+import { Room } from '../games/Room';
 
 const VIEW: Record<GameId, (p: { mode: string }) => JSX.Element> = {
   'sound-toys': SoundToys,
   echo: Echo,
   mirror: Mirror,
   pick: Pick,
+  room: Room,
   sort: Sort,
   pairs: Pairs,
   build: Build,
