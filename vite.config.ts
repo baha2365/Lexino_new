@@ -49,11 +49,37 @@ function audioManifest(): Plugin {
   };
 }
 
+/**
+ * Serves MediaPipe's WASM engine (Smart mirror face tracking) from the app itself at ./mediapipe/,
+ * straight from node_modules: in dev through the dev server, in the build as emitted files.
+ * No CDN, so no third party ever sees a request from the child's device.
+ */
+function mediapipeWasm(): Plugin {
+  const dir = path.resolve('node_modules/@mediapipe/tasks-vision/wasm');
+  const FILES = ['vision_wasm_internal.js', 'vision_wasm_internal.wasm'];
+  const type = (f: string) => (f.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
+  return {
+    name: 'lexino-mediapipe-wasm',
+    configureServer(server) {
+      server.middlewares.use('/mediapipe', (req, res, next) => {
+        const name = (req.url ?? '').split('?')[0].replace(/^\//, '');
+        if (!FILES.includes(name)) return next();
+        res.setHeader('Content-Type', type(name));
+        fs.createReadStream(path.join(dir, name)).pipe(res);
+      });
+    },
+    generateBundle() {
+      for (const f of FILES) this.emitFile({ type: 'asset', fileName: `mediapipe/${f}`, source: fs.readFileSync(path.join(dir, f)) });
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   plugins: [
     react(),
     audioManifest(),
+    mediapipeWasm(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
@@ -74,9 +100,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['mediapipe/**'], // big engine files: cached on first use (below), not precached at install
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /\/(audio|images|models)\//.test(url.pathname),
+            urlPattern: ({ url }) => /\/(audio|images|models|mediapipe)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'lexino-media', expiration: { maxEntries: 800 } },
           },

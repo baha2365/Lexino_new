@@ -24,11 +24,22 @@ Drop files in `public/audio/<folder>/<name>.<mp3|wav|m4a|ogg>`. Name = card id. 
 | `phonemes/` | vowels and syllables: `a`, `o`, `ma`, `pa`, ... (see `ECHO_LEVELS`) |
 | `phrases/` | two-word phrases and sentences, by id |
 | `aac/` | request cards: `want`, `drink`, `help`, ... (see `AAC_CORE`) |
-| `prompts/` | `where-is`, `what-is-it`, `want-this`, `praise-1`, `praise-2`, `praise-3` |
+| `prompts/` | `where-is`, `what-is-it`, `want-this`, `praise-1`, `praise-2`, `praise-3`; Smart mirror instructions: `mirror-window`, `mirror-fence`, `mirror-tube`, `mirror-pat`, `mirror-bite`, `mirror-brush-low`, `mirror-brush-up`, `mirror-cup` (the text to record is each step's `say` in `src/lib/mirror/exercises.ts`) |
 
 Check what is still missing: `npm run audio:check`.
 
 Your existing files: copy `item_game/audios/*` into `public/audio/words/` (rename `t-shirt.mp3` stays as is), memory-game sounds into `public/audio/sounds/`, and images into `public/images/`. Cards without a photo show an emoji placeholder; set the card's `image` field in `content.ts` to use a file from `public/images/`.
+
+## Smart mirror (articulation gymnastics)
+
+Module 2 of the method («Умное зеркало»): Lexi shows a lip / tongue position, the child copies it in the front camera, and playful pictures appear around the mouth when the position is held. Exercises (mode chips): **Window** (warm-up: open wide / close), **Fence & tube** (smile ↔ lips forward, held 3 → 4 → 5 s), **Dough** (pat a wide tongue with the lips "pya-pya", then bite it gently "ta-ta"), **Brush teeth** (tongue tip left–right behind the bottom, then top teeth, 8 strokes each), **Cup** (wide tongue out with raised sides, held 3 → 4 → 5 s).
+
+- **How it sees:** [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) runs on the device: 478 face points + 52 expression scores (smile, pucker, jaw open…) – reliable for lips and jaw. Face models do not track the tongue, so tongue exercises also look at the colours inside the open mouth (tongue = redder than the child's own cheek, mouth cavity = dark, teeth = light). It is a helper for practice, not a clinical measurement – the grown-up's rating at the end is what counts.
+- **Errorless:** a hold meter drains slowly instead of resetting, hints are gentle ("Lips forward, like a kiss 😗"), there are no "wrong" sounds, and a grown-up can always tap **Skip**.
+- **No camera?** (blocked, missing, or the grown-up chooses so) – the same exercise runs with Lexi's demo, a real mirror and the grown-up's taps.
+- **Files:** the model is `public/models/face_landmarker.task` (Apache-2.0, from MediaPipe); the WASM engine is served from `node_modules/@mediapipe/tasks-vision` by `vite.config.ts` – in the build it lands in `dist/mediapipe/` (~15 MB, cached after the first use, not precached).
+- **Camera needs https** (or `localhost`). Testing on a phone over Wi-Fi with `npm run dev` needs an https dev URL or a deployed build.
+- **Tuning:** every threshold is in `TUNING` in `src/lib/mirror/exercises.ts`. In dev builds a 🔧 button shows the live numbers over the mirror; in a deployed build turn it on with `localStorage.setItem('lexino:mirror-debug', '1')`. Tongue thresholds especially should be checked on real children and phones.
 
 ## Accounts & cloud (optional)
 
@@ -56,6 +67,7 @@ Supabase sends its own plain email until you change it in the dashboard:
 ## Privacy
 
 - The microphone is **off by default** and only detects *that* the child made a sound. Nothing is recorded or stored; clarity is never judged.
+- The camera (Smart mirror) is **off until a grown-up turns it on** and switches off when an exercise ends. Frames are analysed on the device and immediately dropped – never recorded, stored or uploaded. The face model and engine ship with the app, so no third-party server is contacted.
 - A grown-up rates each attempt with one tap (Said it / Tried / Not yet); that feeds progress.
 - The grown-up area sits behind a 1.5 s press-and-hold lock.
 - Check local personal-data rules (e.g. Kazakhstan) before a public launch.

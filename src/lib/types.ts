@@ -1,8 +1,9 @@
-export type SkillId = 'sounds' | 'understanding' | 'words' | 'phrases' | 'communication' | 'play';
+export type SkillId = 'sounds' | 'understanding' | 'words' | 'phrases' | 'communication' | 'play' | 'articulation';
 
 export type GameId =
   | 'sound-toys'
   | 'echo'
+  | 'mirror'
   | 'pick'
   | 'sort'
   | 'pairs'

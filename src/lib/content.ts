@@ -259,6 +259,13 @@ export const GAMES: GameMeta[] = [
     modes: [{ id: 'vowels', label: 'A O U I E' }, { id: 'lips', label: 'ma pa ba' }, { id: 'tongue', label: 'ta da na' }, { id: 'ou', label: 'mo bu' }, { id: 'doubles', label: 'ma-ma' }, { id: 'mix', label: 'Mix' }],
   },
   {
+    // Module 2 of the method: articulation gymnastics with a "smart mirror" (front camera).
+    // Mode ids must match EXERCISES in src/lib/mirror/exercises.ts.
+    id: 'mirror', title: 'Smart mirror', emoji: '🪞', color: '#ffd1e8', skill: 'articulation',
+    tagline: 'Lips and tongue moves in a magic mirror',
+    modes: [{ id: 'window', label: 'Window' }, { id: 'fence-tube', label: 'Fence & tube' }, { id: 'dough', label: 'Dough' }, { id: 'brush', label: 'Brush teeth' }, { id: 'cup', label: 'Cup' }],
+  },
+  {
     id: 'pick', title: 'Show me!', emoji: '👆', color: '#c4e9ff', skill: 'understanding',
     tagline: 'Hear a word, find the picture',
     modes: [{ id: '2', label: '2 cards' }, { id: '3', label: '3 cards' }, { id: '4', label: '4 cards' }, { id: 'body', label: 'Body' }, { id: 'lotto', label: 'Lotto' }],
@@ -298,4 +305,5 @@ export const SKILLS: { id: SkillId; label: string; emoji: string; blurb: string 
   { id: 'phrases', label: 'Phrases', emoji: '🧩', blurb: 'Two-word phrases and simple sentences' },
   { id: 'communication', label: 'Requests & communication', emoji: '🙋', blurb: 'Asks, refuses, calls for help' },
   { id: 'play', label: 'Play & attention', emoji: '🎲', blurb: 'Turn-taking, attention, memory, play' },
+  { id: 'articulation', label: 'Mouth & tongue moves', emoji: '👅', blurb: 'Lip and tongue exercises that prepare clear sounds' },
 ];

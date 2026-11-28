@@ -10,10 +10,12 @@ import { Pairs } from '../games/Pairs';
 import { Build } from '../games/Build';
 import { Scenes } from '../games/Scenes';
 import { Request } from '../games/Request';
+import { Mirror } from '../games/Mirror';
 
 const VIEW: Record<GameId, (p: { mode: string }) => JSX.Element> = {
   'sound-toys': SoundToys,
   echo: Echo,
+  mirror: Mirror,
   pick: Pick,
   sort: Sort,
   pairs: Pairs,

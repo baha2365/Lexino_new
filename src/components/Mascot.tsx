@@ -1,11 +1,20 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef } from 'react';
-import { applyPose, collectEls, poseOnScript, REST, scriptFor, type MouthEls, type Pose } from '../lib/mouth';
+import { applyPose, collectEls, ease, mixPose, poseOnScript, REST, scriptFor, type MouthEls, type Pose } from '../lib/mouth';
 import { audioDuration, playKey } from '../lib/audio';
+
+/** One position in a silent mouth demo: glide there in `move` ms (default 420), stay until `ms` is over. */
+export interface MascotFrame {
+  pose: Partial<Pose>;
+  ms: number;
+  move?: number;
+}
 
 export interface MascotHandle {
   /** Speaks a vowel / syllable: plays public/audio/phonemes/<id> (if present) while the mouth moves. */
   say(id: string, opts?: { slow?: boolean }): Promise<void>;
   setPose(p: Partial<Pose>): void;
+  /** Silent demo (articulation gymnastics): glides through the frames, optionally on a loop until the next call. */
+  act(frames: MascotFrame[], opts?: { loop?: boolean }): Promise<void>;
 }
 
 const VIEW_FULL = [50, 76, 500, 533];
@@ -21,11 +30,16 @@ export const Mascot = forwardRef<MascotHandle, { closeUp?: boolean; className?: 
   const token = useRef(0);
   const view = useRef(VIEW_FULL.slice());
   const viewAnim = useRef(0);
+  const current = useRef<Pose>(REST);
+  const put = (p: Pose) => {
+    current.current = p;
+    applyPose(els.current, p);
+  };
 
   useEffect(() => {
     if (svg.current) {
       els.current = collectEls(svg.current);
-      applyPose(els.current, REST);
+      put(REST);
     }
     return () => {
       token.current++;
@@ -50,7 +64,28 @@ export const Mascot = forwardRef<MascotHandle, { closeUp?: boolean; className?: 
   }, [closeUp]);
 
   useImperativeHandle(ref, () => ({
-    setPose: (pose) => applyPose(els.current, pose),
+    setPose: (pose) => put({ ...REST, ...pose }),
+    async act(frames, opts) {
+      const mine = ++token.current;
+      const run = (f: MascotFrame) =>
+        new Promise<boolean>((resolve) => {
+          const from = current.current;
+          const to: Pose = { ...REST, ...f.pose };
+          const move = Math.max(1, Math.min(f.ms, f.move ?? 420));
+          const t0 = performance.now();
+          const frame = (now: number) => {
+            if (mine !== token.current) return resolve(false);
+            const t = now - t0;
+            put(mixPose(from, to, ease(Math.min(1, t / move))));
+            if (t < f.ms) requestAnimationFrame(frame);
+            else resolve(true);
+          };
+          requestAnimationFrame(frame);
+        });
+      do {
+        for (const f of frames) if (!(await run(f))) return;
+      } while (opts?.loop && frames.length > 0 && mine === token.current);
+    },
     async say(id, opts) {
       const mine = ++token.current;
       const keys = scriptFor(id);
@@ -65,13 +100,13 @@ export const Mascot = forwardRef<MascotHandle, { closeUp?: boolean; className?: 
         const frame = (now: number) => {
           if (mine !== token.current) return resolve();
           const progress = (now - t0) / duration;
-          applyPose(els.current, poseOnScript(keys, progress));
+          put(poseOnScript(keys, progress));
           if (progress < 1) requestAnimationFrame(frame);
           else resolve();
         };
         requestAnimationFrame(frame);
       });
-      if (mine === token.current) applyPose(els.current, REST);
+      if (mine === token.current) put(REST);
     },
   }));
 
@@ -146,6 +181,8 @@ export const Mascot = forwardRef<MascotHandle, { closeUp?: boolean; className?: 
         </g>
         <path data-p="lipLower" d="" fill={url('gLipL')} />
         <path data-p="lipShine" d="" fill="none" stroke="#F3A3AE" strokeWidth="2.6" strokeLinecap="round" opacity=".7" />
+        <path data-p="tongueOut" d="" fill={url('gTongue')} stroke="#C9566A" strokeWidth="1.2" strokeLinejoin="round" opacity="0" />
+        <path data-p="tongueOutLine" d="" fill="none" stroke="#C9566A" strokeWidth="1.6" strokeLinecap="round" opacity="0" />
         <g data-p="bite" clipPath={url('biteClip')} opacity="0"><path data-p="teethBite" d="" fill="#FFFFFF" /></g>
         <path data-p="lipUpper" d="" fill={url('gLipU')} />
         <path data-p="lipSeam" d="" fill="none" stroke="#8E2A3D" strokeWidth="1.6" strokeLinecap="round" />

@@ -122,7 +122,7 @@ describe('content integrity', () => {
   it('has unique card ids and a guide for every game', () => {
     expect(new Set(CARDS.map((c) => c.id)).size).toBe(CARDS.length);
     for (const g of GAMES) expect(GUIDES[g.id].steps.length).toBeGreaterThan(2);
-    expect(GAMES).toHaveLength(8);
+    expect(GAMES).toHaveLength(9);
   });
   it('train words spell out their id', () => {
     for (const w of TRAIN_WORDS) expect(w.syllables.join('-')).toBe(w.id);

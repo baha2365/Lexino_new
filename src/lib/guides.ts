@@ -54,6 +54,43 @@ export const GUIDES: Record<GameId, Guide> = {
     homeTasks: ['Play "ma-ma, pa-pa" in the mirror for 3 minutes.', 'Sing vowels with different voices: loud, quiet, high, low.'],
     criteria: ['Looks at Lexi’s mouth', 'Produces any sound after the model', 'Matches the vowel or first sound', 'Repeats 2 same syllables'],
   },
+  mirror: {
+    goal: 'Articulation gymnastics: strengthen and coordinate the lips, tongue and jaw so the child can take and hold the mouth positions needed for clear sounds ([sh], [zh], [r], [l]). Based on the kinesthetic basis of oral praxis (M.E. Khvattsev, E.F. Arkhipova).',
+    skills: [
+      'Lip mobility: switching smile ↔ tube (Fence – Tube), holding each 3–5 s',
+      'Relaxing a tense tongue: patting a wide flat tongue with the lips (Knead the dough)',
+      'Exact tongue-tip placement (Brush the teeth)',
+      'Raising the sides of a wide tongue (Cup) – base for [sh], [zh], [r], [l]',
+      'Opening and closing the jaw on purpose (Window warm-up)',
+    ],
+    materials: ['This app’s Smart mirror (front camera) – or a real mirror', 'Good light on the child’s face', 'Spoon or clean finger to show the tongue position'],
+    steps: [
+      'Sit the child facing the screen in good light, face filling the mirror. Sit next to them so they see you too.',
+      'Watch Lexi show the move. Show it yourself, slowly, with an exaggerated face.',
+      'The child copies. The mirror reacts when it sees the position: the meter fills while the pose is held, or a counter goes up with each movement.',
+      'Hold positions for 3 s at first, then 4–5 s. Stop at the first sign of tiredness (yawning, drooling, looking away).',
+      'At the end, tap how it went. Camera checks are a helper – your judgment is what counts.',
+    ],
+    tips: [
+      'Do 3–5 minutes a day, not more. Little and often works best.',
+      'The camera is good at lips and jaw. The tongue is harder to see: if the mirror does not count a correct movement, tap “Skip” or play without the camera – that is fine.',
+      'Accept approximations at first. Precision comes with repetition.',
+      'If the tongue trembles or turns blue-pale, the muscles are tired – stop and come back tomorrow.',
+      'The camera picture stays on this device. Nothing is recorded or sent.',
+    ],
+    homeTasks: [
+      'Make faces in the bathroom mirror while brushing teeth: fence – tube – fence.',
+      'Before a meal, “knead the dough”: pat the tongue with the lips, pya-pya-pya, 10 times.',
+      'Lick yogurt off the upper lip with a wide tongue – a playful cup.',
+    ],
+    criteria: [
+      'Copies the move after the model',
+      'Holds a position for 3 s',
+      'Holds a position for 5 s without the mouth trembling',
+      'Switches between two positions on request (fence ↔ tube)',
+      'Makes a wide, relaxed tongue and holds a cup shape',
+    ],
+  },
   pick: {
     goal: 'Understand words: pick the named picture from 2, 3, then 4 cards.',
     skills: ['Names of objects and body parts', 'Choosing by word', 'Listening without gestures'],
