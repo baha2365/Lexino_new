@@ -104,7 +104,9 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; margin: 0 0 8px
 .tile-game:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
 .tile-game__emoji { font-size: clamp(48px, 10vh, 84px); line-height: 1; }
 .tile-game__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(17px, 4.4vw, 24px); }
-.hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; padding-bottom: 12px; }
+.hub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-bottom: 12px; width: min(100%, 1280px); margin-inline: auto; }
+@media (max-width: 860px) { .hub { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .hub { grid-template-columns: 1fr; } }
 .tile-game--wide { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 12px 16px; gap: 14px; text-align: left; }
 .tile-game--wide .tile-game__emoji { font-size: 48px; }
 .tile-game__text { display: flex; flex-direction: column; font-size: 20px; }
