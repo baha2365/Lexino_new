@@ -104,13 +104,16 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; margin: 0 0 8px
 .tile-game:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
 .tile-game__emoji { font-size: clamp(48px, 10vh, 84px); line-height: 1; }
 .tile-game__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(17px, 4.4vw, 24px); }
-.hub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-bottom: 12px; width: min(100%, 1280px); margin-inline: auto; }
-@media (max-width: 860px) { .hub { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 540px) { .hub { grid-template-columns: 1fr; } }
-.tile-game--wide { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 12px 16px; gap: 14px; text-align: left; }
-.tile-game--wide .tile-game__emoji { font-size: 48px; }
-.tile-game__text { display: flex; flex-direction: column; font-size: 20px; }
-.tile-game__text small { font-size: 14px; color: #4a4a72; font-weight: 700; }
+.hub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; padding: 4px 4px 16px; width: min(100%, 1200px); margin-inline: auto; }
+@media (max-width: 860px) { .hub { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@media (max-width: 380px) { .hub { grid-template-columns: 1fr; } }
+.tile-game--card { padding: 0; gap: 0; min-height: 0; overflow: hidden; align-items: stretch; justify-content: flex-start; text-align: left; }
+.tile-game--card .tile-game__emoji {
+  display: grid; place-items: center; height: clamp(110px, 18vh, 170px); font-size: clamp(64px, 11vh, 96px);
+  background: rgba(255,255,255,.45); border-bottom: 4px solid var(--ink);
+}
+.tile-game__text { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 16px 20px 20px; font-size: clamp(18px, 2.2vw, 23px); line-height: 1.2; }
+.tile-game__text small { font-size: clamp(13px, 1.4vw, 15px); color: #4a4a72; font-weight: 700; line-height: 1.35; }
 
 .hold { position: relative; width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper); padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .hold__ring { position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(var(--leaf) calc(var(--p) * 360deg), transparent 0); mask: radial-gradient(circle, transparent 60%, #000 62%); -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%); }
