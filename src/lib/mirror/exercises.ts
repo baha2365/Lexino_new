@@ -20,7 +20,7 @@ export interface DemoFrame {
   move?: number;
 }
 
-export type HoldPose = 'fence' | 'tube' | 'cup';
+export type HoldPose = 'fence' | 'tube';
 export type RepKind = 'window' | 'pat' | 'bite' | 'brush';
 
 interface StepBase {
@@ -61,11 +61,6 @@ const tube = (ms: number): HoldStep => ({
   kind: 'hold', id: 'tube', pose: 'tube', ms, loop: false,
   say: 'Push your lips forward – a tube!',
   demo: [{ shape: 'TUBE', ms: 1300 }],
-});
-const cup = (ms: number): HoldStep => ({
-  kind: 'hold', id: 'cup', pose: 'cup', ms, loop: false,
-  say: 'Open wide, put out a wide tongue and lift its sides – a cup!',
-  demo: [{ shape: 'WINDOW', ms: 700 }, { shape: 'CUP', ms: 1400 }],
 });
 
 /**
@@ -126,11 +121,6 @@ export const EXERCISES: Record<string, Exercise> = {
       },
     ],
   },
-  cup: {
-    id: 'cup',
-    finish: 'A cup of cocoa for you!',
-    steps: [cup(3000), cup(4000), cup(5000)],
-  },
 };
 
 export const exerciseFor = (mode: string): Exercise => EXERCISES[mode] ?? EXERCISES.window;
@@ -143,8 +133,6 @@ export const TUNING = {
   closedJaw: 0.25, // fence / tube: jaw at most this open (teeth together)
   teeth: 0.15, // fence: share of the lip gap that looks like teeth (only used for a hint)
   pucker: 0.4, // tube: pucker score needed
-  cupOpen: 0.3, // cup: jaw at least this open
-  cupTongue: 0.38, // cup: share of the mouth opening covered by tongue
   tongueShare: 0.3, // pat / bite: the tongue counts as "seen" from this share of the lip gap
   tongueOutBS: 0.3, // MediaPipe's own tongueOut score – weak on most faces, used as a bonus signal
   tongueMemoryMs: 1500, // pat / bite: a seen tongue stays valid this long (colour detection flickers)
@@ -189,7 +177,6 @@ export interface MouthFeatures {
   pucker: number; // 0..1 lips forward
   tongue: number; // share of the mouth opening that is tongue
   tongueSeen: boolean; // tongue visible between the lips
-  tongueOut: number; // 0..1 best guess that the tongue sticks out
   tongueX: number | null; // -1..1 tongue position across the mouth, null when unsure
   teeth: number; // share of the lip gap that is teeth
   gap: number; // raw inner-lip gap / face height
@@ -242,7 +229,6 @@ export class FeatureFuser {
       pucker: Math.max(puckerBS, ramp(1 / rel, 1.12, 1.3) * 0.9),
       tongue,
       tongueSeen: tongue >= T.tongueShare || tongueBS >= T.tongueOutBS,
-      tongueOut: Math.max(ramp(tongue, 0.1, T.cupTongue), ramp(tongueBS, 0.05, T.tongueOutBS)),
       tongueX: px && px.tongue * px.n >= T.minTonguePixels ? px.tongueX : null,
       teeth: px ? px.teeth : 0,
       gap: raw.gap,
@@ -258,8 +244,6 @@ export function poseMatch(pose: HoldPose, f: MouthFeatures): number {
       return Math.min(ramp(f.smile, 0.1, T.smile), 1 - ramp(f.open, T.closedJaw, T.closedJaw + 0.2));
     case 'tube':
       return Math.min(ramp(f.pucker, 0.1, T.pucker), 1 - ramp(f.open, T.closedJaw + 0.1, T.closedJaw + 0.3), 1 - ramp(f.smile, 0.35, 0.6));
-    case 'cup':
-      return Math.min(ramp(f.open, 0.08, T.cupOpen), f.tongueOut);
   }
 }
 
@@ -497,8 +481,6 @@ function holdHint(pose: HoldPose, f: MouthFeatures): HintId | null {
       return f.teeth < T.teeth ? 'teeth' : null;
     case 'tube':
       return f.open > T.closedJaw + 0.1 ? 'shut' : 'pucker';
-    case 'cup':
-      return f.open < T.cupOpen ? 'open' : 'tongue';
   }
 }
 

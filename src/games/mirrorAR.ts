@@ -4,9 +4,8 @@ import type { ExerciseRun, MouthFeatures } from '../lib/mirror/exercises';
 /**
  * The "AR masks" of the Smart mirror: playful pictures around the child's mouth that react to the
  * exercise – a fence that builds while the smile is held, a trumpet that plays while the lips make a
- * tube, a dough ball flattened by every pat, a toothbrush that follows the tongue, a cup that fills
- * while the tongue holds the cup shape. Drawn on a canvas over the mirrored <video>, always around
- * the mouth and never over it, so the child can still watch their own lips and tongue.
+ * tube, a dough ball flattened by every pat and a toothbrush that follows the tongue. Drawn on a
+ * canvas over the mirrored <video>, always around the mouth and never over it, so the child can still watch their own lips and tongue.
  */
 
 const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -44,7 +43,6 @@ export class ArPainter {
   private parts: Particle[] = [];
   private squash = 0; // dough: extra squish right after a pat, fades out
   private nextNote = 0;
-  private nextDrop = 0;
   private geo: Geo | null = null;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -117,8 +115,7 @@ export class ArPainter {
     const s = run.step;
     if (s.kind === 'hold') {
       if (s.pose === 'fence') this.fence(ctx, g, run, now);
-      else if (s.pose === 'tube') this.horn(ctx, g, run, now);
-      else this.cup(ctx, g, run, now);
+      else this.horn(ctx, g, run, now);
     } else if (s.rep === 'window') this.window(ctx, g, run.match, now);
     else if (s.rep === 'brush') this.brush(ctx, g, run);
     else this.dough(ctx, g, (run.index + run.reps / s.count) / run.exercise.steps.length);
@@ -205,62 +202,6 @@ export class ArPainter {
       const by = g.m.y + g.u * 0.05 + Math.sin(angle) * L;
       const colors = ['#ff6b57', '#3fb67c', '#4aa8ff', '#a06bff'];
       this.spawn({ x: bx, y: by, vx: rnd(10, 60), vy: rnd(-110, -70), size: g.u * rnd(0.3, 0.42), color: colors[Math.floor(Math.random() * colors.length)], text: Math.random() < 0.5 ? '♪' : '♫' });
-    }
-  }
-
-  /** Cup: a glass under the chin fills with cocoa while the cup shape is held; steam when full. */
-  private cup(ctx: CanvasRenderingContext2D, g: Geo, run: ExerciseRun, now: number) {
-    const cw = g.u * 1.2;
-    const chh = g.u * 0.95;
-    const cx = g.m.x;
-    const top = Math.min(g.m.y + g.u * 1.45, g.H - chh - 10);
-    const body = new Path2D();
-    body.moveTo(cx - cw / 2, top);
-    body.lineTo(cx + cw / 2, top);
-    body.lineTo(cx + cw * 0.38, top + chh);
-    body.quadraticCurveTo(cx, top + chh * 1.1, cx - cw * 0.38, top + chh);
-    body.closePath();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = INK;
-    // handle
-    ctx.beginPath();
-    ctx.ellipse(cx + cw * 0.5, top + chh * 0.42, cw * 0.2, chh * 0.26, 0, -Math.PI / 2, Math.PI / 2);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.8)';
-    ctx.fill(body);
-    const level = run.done ? 1 : run.progress;
-    if (level > 0) {
-      ctx.save();
-      ctx.clip(body);
-      ctx.fillStyle = '#8b5a3c';
-      const y = top + chh * 1.1 - level * chh * 1.02;
-      ctx.fillRect(cx - cw, y, cw * 2, chh * 2);
-      ctx.fillStyle = '#a7714f';
-      ctx.fillRect(cx - cw, y, cw * 2, chh * 0.06);
-      ctx.restore();
-    }
-    ctx.stroke(body);
-    // red dots, like the cup on the method's picture card
-    ctx.fillStyle = '#ff6b57';
-    for (const [dx, dy] of [[-0.28, 0.25], [0.1, 0.18], [-0.05, 0.62], [0.25, 0.55]]) {
-      ctx.beginPath();
-      ctx.arc(cx + dx * cw, top + dy * chh, cw * 0.045, 0, TAU);
-      ctx.fill();
-    }
-    if (level >= 1) {
-      ctx.strokeStyle = 'rgba(38,38,79,.45)';
-      ctx.lineWidth = 3;
-      for (let i = -1; i <= 1; i++) {
-        const x = cx + i * cw * 0.25;
-        const w = Math.sin(now / 220 + i) * cw * 0.05;
-        ctx.beginPath();
-        ctx.moveTo(x, top - 6);
-        ctx.bezierCurveTo(x + w + cw * 0.08, top - chh * 0.2, x - w - cw * 0.08, top - chh * 0.35, x + w, top - chh * 0.5);
-        ctx.stroke();
-      }
-    } else if (run.match >= 1 && now >= this.nextDrop) {
-      this.nextDrop = now + 180;
-      this.spawn({ x: cx + rnd(-0.15, 0.15) * cw, y: g.m.y + g.u * 0.6, vx: 0, vy: 220, size: g.u * 0.06, color: '#8b5a3c', life: Math.max(200, ((top - g.m.y - g.u * 0.6) / 220) * 1000) });
     }
   }
 
@@ -448,7 +389,7 @@ function debugPanel(ctx: CanvasRenderingContext2D, frame: FaceFrame, f: MouthFea
   const lines = f
     ? [
         `open ${n2(f.open)}  smile ${n2(f.smile)}  pucker ${n2(f.pucker)}`,
-        `tongue ${n2(f.tongue)} ${f.tongueSeen ? 'SEEN' : '-'}  out ${n2(f.tongueOut)}  x ${n2(f.tongueX)}`,
+        `tongue ${n2(f.tongue)} ${f.tongueSeen ? 'SEEN' : '-'}  x ${n2(f.tongueX)}`,
         `teeth ${n2(f.teeth)}  dark ${n2(frame.px?.dark)}  px ${frame.px?.n ?? 0}`,
         `gap ${f.gap.toFixed(3)}  size ${n2(f.size)}  bsTongue ${n2(frame.blend.tongueOut)}`,
         `match ${n2(run.match)}  hold ${n2(run.progress)}  reps ${run.reps}  ${run.hint ?? ''}`,

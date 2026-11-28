@@ -16,7 +16,7 @@ import { GAME_BY_ID } from './content';
 import { mixPose, REST, SHAPES } from './mouth';
 
 const feat = (p: Partial<MouthFeatures> = {}): MouthFeatures => ({
-  open: 0, smile: 0, pucker: 0, tongue: 0, tongueSeen: false, tongueOut: 0, tongueX: null, teeth: 0, gap: 0.01, size: 0.5, ...p,
+  open: 0, smile: 0, pucker: 0, tongue: 0, tongueSeen: false, tongueX: null, teeth: 0, gap: 0.01, size: 0.5, ...p,
 });
 const raw = (p: Partial<RawFace> = {}): RawFace => ({ blend: {}, width: 0.4, gap: 0.01, size: 0.5, px: null, ...p });
 
@@ -84,15 +84,12 @@ describe('smart mirror: features', () => {
 });
 
 describe('smart mirror: positions', () => {
-  it('fence = smile with teeth together; tube = lips forward; cup = wide open + tongue out', () => {
+  it('fence = smile with teeth together; tube = lips forward', () => {
     expect(poseMatch('fence', feat({ smile: 0.6 }))).toBe(1);
     expect(poseMatch('fence', feat({ smile: 0.6, open: 0.7 }))).toBeLessThan(1); // that is a laugh, not a fence
     expect(poseMatch('fence', feat({ smile: 0.2 }))).toBeLessThan(1);
     expect(poseMatch('tube', feat({ pucker: 0.6 }))).toBe(1);
     expect(poseMatch('tube', feat({ pucker: 0.6, smile: 0.7 }))).toBeLessThan(1);
-    expect(poseMatch('cup', feat({ open: 0.5, tongueOut: 1 }))).toBe(1);
-    expect(poseMatch('cup', feat({ open: 0.5, tongueOut: 0 }))).toBe(0); // open mouth without tongue
-    expect(poseMatch('cup', feat({ open: 0.05, tongueOut: 1 }))).toBe(0);
   });
 });
 
@@ -177,7 +174,7 @@ describe('smart mirror: running an exercise', () => {
     const taps = Array.from({ length: 5 }, () => reps.tapRep()).flat();
     expect(taps[taps.length - 1]).toEqual({ type: 'done', index: 0, auto: false, last: true });
 
-    const hold = new ExerciseRun(EXERCISES.cup);
+    const hold = new ExerciseRun(EXERCISES['fence-tube']);
     hold.arm();
     let ev: RunEvent[] = [];
     for (let t = 0; t < 3100 && !ev.length; t += 50) ev = hold.tickHold(50);
@@ -200,13 +197,12 @@ describe('smart mirror: content', () => {
   });
 
   it('Lexi can show the tongue exercises', () => {
-    expect(SHAPES.CUP.out).toBeGreaterThan(0.5);
-    expect(SHAPES.CUP.cup).toBe(1);
+    expect(SHAPES.PAT_UP.out).toBeGreaterThan(0.5);
     expect(SHAPES.FENCE.wide).toBe(1);
     expect(SHAPES.TUBE.wide).toBe(-1);
     expect(SHAPES.BRUSH_LOW_L.tx).toBe(-1);
-    const half = mixPose(REST, SHAPES.CUP, 0.5);
-    expect(half.out).toBeCloseTo((SHAPES.CUP.out ?? 0) / 2);
+    const half = mixPose(REST, SHAPES.PAT_UP, 0.5);
+    expect(half.out).toBeCloseTo((SHAPES.PAT_UP.out ?? 0) / 2);
     expect(mixPose(SHAPES.A, SHAPES.E, 1).open).toBe(SHAPES.E.open); // old shapes (no tongue fields) still blend
   });
 });

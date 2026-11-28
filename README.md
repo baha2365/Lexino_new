@@ -24,7 +24,7 @@ Drop files in `public/audio/<folder>/<name>.<mp3|wav|m4a|ogg>`. Name = card id. 
 | `phonemes/` | vowels and syllables: `a`, `o`, `ma`, `pa`, ... (see `ECHO_LEVELS`) |
 | `phrases/` | two-word phrases and sentences, by id |
 | `aac/` | request cards: `want`, `drink`, `help`, ... (see `AAC_CORE`) |
-| `prompts/` | `where-is`, `what-is-it`, `want-this`, `praise-1`, `praise-2`, `praise-3`; Do as I say instructions: `room-<id>` (see below); Smart mirror instructions: `mirror-window`, `mirror-fence`, `mirror-tube`, `mirror-pat`, `mirror-bite`, `mirror-brush-low`, `mirror-brush-up`, `mirror-cup` (the text to record is each step's `say` in `src/lib/mirror/exercises.ts`) |
+| `prompts/` | `where-is`, `what-is-it`, `want-this`, `praise-1`, `praise-2`, `praise-3`; Do as I say instructions: `room-<id>` (see below); Smart mirror instructions: `mirror-window`, `mirror-fence`, `mirror-tube`, `mirror-pat`, `mirror-bite`, `mirror-brush-low`, `mirror-brush-up` (the text to record is each step's `say` in `src/lib/mirror/exercises.ts`) |
 
 Check what is still missing: `npm run audio:check`.
 
@@ -32,7 +32,7 @@ Your existing files: copy `item_game/audios/*` into `public/audio/words/` (renam
 
 ## Smart mirror (articulation gymnastics)
 
-Module 2 of the method («Умное зеркало»): Lexi shows a lip / tongue position, the child copies it in the front camera, and playful pictures appear around the mouth when the position is held. Exercises (mode chips): **Window** (warm-up: open wide / close), **Fence & tube** (smile ↔ lips forward, held 3 → 4 → 5 s), **Dough** (pat a wide tongue with the lips "pya-pya", then bite it gently "ta-ta"), **Brush teeth** (tongue tip left–right behind the bottom, then top teeth, 8 strokes each), **Cup** (wide tongue out with raised sides, held 3 → 4 → 5 s).
+Module 2 of the method («Умное зеркало»): Lexi shows a lip / tongue position, the child copies it in the front camera, and playful pictures appear around the mouth when the position is held. Exercises (mode chips): **Window** (warm-up: open wide / close), **Fence & tube** (smile ↔ lips forward, held 3 → 4 → 5 s), **Dough** (pat a wide tongue with the lips "pya-pya", then bite it gently "ta-ta"), **Brush teeth** (tongue tip left–right behind the bottom, then top teeth, 8 strokes each).
 
 - **How it sees:** [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) runs on the device: 478 face points + 52 expression scores (smile, pucker, jaw open…) – reliable for lips and jaw. Face models do not track the tongue, so tongue exercises also look at the colours inside the open mouth (tongue = redder than the child's own cheek, mouth cavity = dark, teeth = light). It is a helper for practice, not a clinical measurement – the grown-up's rating at the end is what counts.
 - **Errorless:** a hold meter drains slowly instead of resetting, hints are gentle ("Lips forward, like a kiss 😗"), there are no "wrong" sounds, and a grown-up can always tap **Skip**.

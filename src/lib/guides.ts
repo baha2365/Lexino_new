@@ -60,7 +60,6 @@ export const GUIDES: Record<GameId, Guide> = {
       'Lip mobility: switching smile ↔ tube (Fence – Tube), holding each 3–5 s',
       'Relaxing a tense tongue: patting a wide flat tongue with the lips (Knead the dough)',
       'Exact tongue-tip placement (Brush the teeth)',
-      'Raising the sides of a wide tongue (Cup) – base for [sh], [zh], [r], [l]',
       'Opening and closing the jaw on purpose (Window warm-up)',
     ],
     materials: ['This app’s Smart mirror (front camera) – or a real mirror', 'Good light on the child’s face', 'Spoon or clean finger to show the tongue position'],
@@ -81,14 +80,13 @@ export const GUIDES: Record<GameId, Guide> = {
     homeTasks: [
       'Make faces in the bathroom mirror while brushing teeth: fence – tube – fence.',
       'Before a meal, “knead the dough”: pat the tongue with the lips, pya-pya-pya, 10 times.',
-      'Lick yogurt off the upper lip with a wide tongue – a playful cup.',
+      'Lick yogurt off the upper lip with a wide tongue.',
     ],
     criteria: [
       'Copies the move after the model',
       'Holds a position for 3 s',
       'Holds a position for 5 s without the mouth trembling',
       'Switches between two positions on request (fence ↔ tube)',
-      'Makes a wide, relaxed tongue and holds a cup shape',
     ],
   },
   pick: {

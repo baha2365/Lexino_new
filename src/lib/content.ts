@@ -263,7 +263,7 @@ export const GAMES: GameMeta[] = [
     // Mode ids must match EXERCISES in src/lib/mirror/exercises.ts.
     id: 'mirror', title: 'Smart mirror', emoji: '🪞', color: '#ffd1e8', skill: 'articulation',
     tagline: 'Lips and tongue moves in a magic mirror',
-    modes: [{ id: 'window', label: 'Window' }, { id: 'fence-tube', label: 'Fence & tube' }, { id: 'dough', label: 'Dough' }, { id: 'brush', label: 'Brush teeth' }, { id: 'cup', label: 'Cup' }],
+    modes: [{ id: 'window', label: 'Window' }, { id: 'fence-tube', label: 'Fence & tube' }, { id: 'dough', label: 'Dough' }, { id: 'brush', label: 'Brush teeth' }],
   },
   {
     id: 'pick', title: 'Show me!', emoji: '👆', color: '#c4e9ff', skill: 'understanding',

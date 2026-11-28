@@ -1,7 +1,7 @@
 /**
  * Mouth geometry – ported from the original character.js.
  * Pose: open 0..1 · wide -1 (rounded) .. +1 (spread) · jaw 0..1 · tuck (f/v) · teeth (s/sh) · tongue (l/n/t/d) · press (m/b/p)
- * Articulation gymnastics (Smart mirror) add: out (tongue sticks out) · cup (sides of the tongue rise)
+ * Articulation gymnastics (Smart mirror) add: out (tongue sticks out)
  * · tx (tongue tip to the left -1 / right +1 inside the mouth) · bite (upper teeth rest on the tongue).
  */
 export interface Pose {
@@ -13,12 +13,11 @@ export interface Pose {
   tongue: number;
   press: number;
   out?: number;
-  cup?: number;
   tx?: number;
   bite?: number;
 }
 
-export const REST: Pose = { open: 0, wide: 0, jaw: 0, tuck: 0, teeth: 0, tongue: 0, press: 0, out: 0, cup: 0, tx: 0, bite: 0 };
+export const REST: Pose = { open: 0, wide: 0, jaw: 0, tuck: 0, teeth: 0, tongue: 0, press: 0, out: 0, tx: 0, bite: 0 };
 const pose = (p: Partial<Pose>): Pose => ({ ...REST, ...p });
 
 /** Hand-made poses for single sounds (more exact than guessing from audio for short vowels/syllables). */
@@ -46,9 +45,7 @@ export const SHAPES: Record<string, Pose> = {
   BRUSH_LOW_L: pose({ open: 0.75, wide: 0.7, jaw: 0.65, tongue: 0.2, tx: -1 }),
   BRUSH_LOW_R: pose({ open: 0.75, wide: 0.7, jaw: 0.65, tongue: 0.2, tx: 1 }),
   BRUSH_UP_L: pose({ open: 0.85, wide: 0.6, jaw: 0.8, tongue: 1, tx: -1 }),
-  BRUSH_UP_R: pose({ open: 0.85, wide: 0.6, jaw: 0.8, tongue: 1, tx: 1 }),
-  CUP: pose({ open: 0.85, wide: 0.5, jaw: 0.8, out: 0.9, cup: 1 }),
-};
+  BRUSH_UP_R: pose({ open: 0.85, wide: 0.6, jaw: 0.8, tongue: 1, tx: 1 }),};
 
 const HALF_WIDTH = 36;
 const MAX_GAP = 32;
@@ -79,7 +76,6 @@ export function applyPose(el: MouthEls, p: Partial<Pose>): void {
   const tongue = clamp(p.tongue || 0, 0, 1);
   const press = clamp(p.press || 0, 0, 1);
   const out = clamp(p.out || 0, 0, 1);
-  const cup = clamp(p.cup || 0, 0, 1);
   const tx = clamp(p.tx || 0, -1, 1);
   const bite = clamp(p.bite || 0, 0, 1);
   const spread = Math.max(wide, 0);
@@ -157,26 +153,19 @@ export function applyPose(el: MouthEls, p: Partial<Pose>): void {
   set(el.tongue, 'd', `M${n(-tr)} ${n(tb)}C${n(-tr + sx)} ${n(tongueTop - 2)} ${n(tr + sx)} ${n(tongueTop - 2)} ${n(tr)} ${n(tb)}Z`);
   set(el.tongueLine, 'd', `M${n(sx * 0.6)} ${n(tongueTop + 3.5)}V${n(tb)}`);
 
-  // tongue out over the lower lip; with `cup` its sides rise and the middle dips
+  // tongue out over the lower lip
   if (out > 0.01) {
-    const hw = W * (0.62 + 0.16 * cup);
+    const hw = W * 0.62;
     const yTop = clamp(lowY - 14, upY + 0.5, lowY - 1);
     const yBot = lowY + thickL * 0.55 + 18 * out;
     const yMid = yTop + (yBot - yTop) * 0.4;
-    const lift = 8 * cup;
     set(
       el.tongueOut,
       'd',
-      `M${n(-hw)} ${n(yTop - lift)}Q0 ${n(yTop + lift * 0.9)} ${n(hw)} ${n(yTop - lift)}` +
+      `M${n(-hw)} ${n(yTop)}Q0 ${n(yTop)} ${n(hw)} ${n(yTop)}` +
         `L${n(hw)} ${n(yMid)}C${n(hw)} ${n(yBot + 3)} ${n(-hw)} ${n(yBot + 3)} ${n(-hw)} ${n(yMid)}Z`,
     );
-    set(
-      el.tongueOutLine,
-      'd',
-      cup > 0.1
-        ? `M${n(-hw * 0.7)} ${n(yTop - lift * 0.55)}Q0 ${n(yTop + lift * 1.4 + 3)} ${n(hw * 0.7)} ${n(yTop - lift * 0.55)}`
-        : `M0 ${n(yTop + 3)}V${n(yBot - 3)}`,
-    );
+    set(el.tongueOutLine, 'd', `M0 ${n(yTop + 3)}V${n(yBot - 3)}`);
     set(el.tongueOut, 'opacity', '1');
     set(el.tongueOutLine, 'opacity', '0.7');
   } else {
